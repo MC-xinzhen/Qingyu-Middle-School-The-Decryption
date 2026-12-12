@@ -1,0 +1,3196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>青榆中学 · 最后一节课</title>
+<style>
+*{box-sizing:border-box;border-radius:0!important;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 120% at 50% 45%,#101827 0%,#05070b 70%)}
+body{font:12px "Tahoma","宋体",SimSun,sans-serif;color:#000;user-select:none;-webkit-user-select:none}
+#app{position:fixed;inset:0;background:transparent;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:top left;background:#3a6ea5;box-shadow:0 0 0 1px #1b2534,0 0 70px rgba(60,110,200,.22)}
+.screen{position:absolute;inset:0;display:none}
+.screen.on{display:block}
+
+/* ===== 开机自检 ===== */
+#boot{background:#000;color:#bdbdbd;font-family:"Consolas","Courier New",monospace;font-size:14px;line-height:1.75;padding:26px 30px;white-space:pre-wrap}
+#boot .bcur{display:inline-block;width:9px;height:15px;background:#bdbdbd;vertical-align:-2px;animation:blink 1s steps(2,start) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ===== 登录 ===== */
+#login{background:linear-gradient(180deg,#1b3f8f 0%,#3a6dd0 45%,#7fa6e6 100%)}
+.lgband{height:96px;background:linear-gradient(180deg,#00318f,#0b64d8 55%,#00318f);display:flex;align-items:center;padding:0 44px;border-bottom:2px solid #78a8f0}
+.lgband .t1{color:#fff;font-size:30px;font-weight:bold;letter-spacing:3px;text-shadow:2px 2px 0 #001a4d}
+.lgband .t2{color:#bcd6ff;font-size:12px;margin-left:auto;text-align:right;line-height:1.7}
+.lgwrap{display:flex;height:560px}
+.lgleft{width:430px;margin-left:44px;margin-top:40px;background:linear-gradient(180deg,#e9f0fb,#c6ddf7);border:2px solid #0831d9;padding:22px 26px;box-shadow:4px 4px 0 rgba(0,0,0,.25)}
+.lgleft h3{margin:0 0 6px;font-size:16px;color:#00318f}
+.lgleft .sub{color:#4a5c7a;font-size:11px;margin-bottom:16px}
+.lgleft label{display:block;font-size:12px;margin:10px 0 4px;color:#1b2a44}
+.lgleft input{width:100%;height:28px;border:1px solid #7f9db9;background:#fff;padding:0 8px;font:14px "Tahoma","宋体";outline:none}
+.lgleft input:focus{border-color:#0a54c8;box-shadow:inset 0 0 0 1px #9cc4f5}
+.xpbtn{margin-top:16px;min-width:92px;height:28px;background:linear-gradient(180deg,#fdfdfd,#ece9d8 45%,#d8d4c3);border:1px solid #7f7f7f;border-left-color:#f0f0f0;border-top-color:#f0f0f0;font:12px "Tahoma","宋体";cursor:pointer;padding:0 14px}
+.xpbtn:hover{background:linear-gradient(180deg,#fffdf2,#ffe9a8 45%,#f5cf6a);border-color:#e0a800}
+.xpbtn:active{background:#d8d4c3;border-color:#7f7f7f}
+.lgfoot{position:absolute;left:0;right:0;bottom:0;height:74px;background:linear-gradient(180deg,#0b64d8,#00318f);border-top:2px solid #78a8f0;color:#cfe0ff;display:flex;align-items:center;padding:0 44px;font-size:12px;gap:26px}
+.lgerr{color:#ff6b6b;font-size:12px;margin-top:8px;height:16px}
+.shake{animation:shk .28s}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* ===== 桌面 ===== */
+#desktop{background:#3a6ea5}
+#wallpaper{position:absolute;inset:0}
+#wallpaper canvas{display:block;width:1280px;height:800px}
+#icons{position:absolute;inset:0}
+.dicon{position:absolute;width:92px;padding:6px 2px 4px;text-align:center;color:#fff;cursor:default;text-shadow:1px 1px 2px #000;border:1px solid transparent;z-index:3}
+.dicon .ic{width:32px;height:32px;margin:0 auto 3px;filter:drop-shadow(1px 1px 1px rgba(0,0,0,.6))}
+.dicon .ic svg{width:32px;height:32px;display:block}
+.dicon span{display:block;font-size:11px;line-height:1.25;word-break:break-all}
+.dicon:hover{border:1px dotted rgba(255,255,255,.45)}
+.dicon.sel{background:rgba(49,106,197,.5);border:1px dotted #cfe0ff}
+.dicon.sel span{background:#0b3fa8;color:#fff;text-shadow:none}
+.dicon.dragging{opacity:.65;z-index:6}
+#winlayer{position:absolute;inset:0}
+#selRect{position:absolute;border:1px solid #cfe0ff;background:rgba(90,150,240,.22);display:none;z-index:4}
+
+/* ===== 右键菜单 ===== */
+.ctx{position:absolute;z-index:9600;background:#fff;border:1px solid #aca899;box-shadow:3px 3px 7px rgba(0,0,0,.35);padding:2px;min-width:172px;font-size:12px}
+.ctx .ci{padding:5px 24px 5px 28px;cursor:default;position:relative;white-space:nowrap}
+.ctx .ci:hover{background:#316ac5;color:#fff}
+.ctx .ci.dis{color:#a6a6a6}
+.ctx .ci.dis:hover{background:transparent;color:#a6a6a6}
+.ctx .sp{height:1px;background:#d6d2c2;margin:3px 2px}
+.ctx .ci .tick{position:absolute;left:9px;top:5px;font-size:11px}
+
+/* ===== 窗口 ===== */
+.win{position:absolute;background:#ece9d8;border:1px solid #0831d9;box-shadow:3px 3px 8px rgba(0,0,0,.45);display:flex;flex-direction:column;min-width:260px;min-height:120px;overflow:hidden;user-select:none}
+.win .tb{height:27px;background:linear-gradient(180deg,#0058e6,#3f9cff 55%,#0050c8);display:flex;align-items:center;padding:0 3px 0 5px;color:#fff;font-weight:bold;font-size:12px;cursor:default;flex:none}
+.win .tb .ti{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:.3px;padding-left:2px}
+.win .tb button{width:21px;height:19px;margin-left:2px;background:linear-gradient(180deg,#5c9cf7,#0a54c8);border:1px solid #dbe8ff;color:#fff;font:bold 10px/1 "Tahoma";cursor:pointer;padding:0;flex:none}
+.win .tb button:hover{background:linear-gradient(180deg,#88b8ff,#2a6ee0)}
+.win .tb button.cl{background:linear-gradient(180deg,#f08a6c,#c22a12);border-color:#ffd9cf}
+.win .tb button.cl:hover{background:linear-gradient(180deg,#ff9c80,#d83518)}
+.win .bd{flex:1;overflow:auto;background:#fff;border:1px solid #7f9db9;margin:2px;position:relative}
+.win.dlg{min-width:0}
+.win.dlg .bd{background:#ece9d8;border:none;padding:16px}
+.win .rz{position:absolute;right:0;bottom:0;width:15px;height:15px;cursor:nwse-resize;z-index:3;background:
+  linear-gradient(135deg,transparent 45%,#9a978f 45%,#9a978f 55%,transparent 55%,transparent 65%,#9a978f 65%,#9a978f 75%,transparent 75%,transparent 85%,#9a978f 85%,#9a978f 95%,transparent 95%)}
+.doc{background:#fff;color:#111;padding:16px 20px;font:13px/1.95 "宋体",SimSun;white-space:pre-wrap;word-break:break-word}
+.win textarea,.win input{user-select:text}
+#icons,.win .tb,.menubar{-webkit-user-select:none;user-select:none}
+.doc .hot{background:#ffef8f;padding:0 2px}
+.mono{font-family:"Consolas","Courier New",monospace;font-size:12.5px;line-height:1.6;white-space:pre;overflow-x:auto}
+.bar{display:flex;gap:6px;align-items:center;padding:4px;background:#ece9d8;border-bottom:1px solid #aca899;font-size:11px}
+.bar .xpbtn{margin:0;height:22px;font-size:11px;min-width:0;padding:0 8px}
+input[type=range]{width:220px;height:18px}
+
+/* ===== 任务栏 ===== */
+#startbar{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(180deg,#3f8cf3,#245edb 12%,#1f56c8 90%,#1847a8);border-top:1px solid #6ba6ff;display:flex;align-items:center;padding-right:2px;z-index:8500}
+#startbtn{height:34px;padding:0 18px 0 12px;display:flex;align-items:center;gap:7px;background:linear-gradient(180deg,#63c15a,#3f9d3a 40%,#2c7a28);border-right:1px solid #14481a;color:#fff;font:bold 14px "Tahoma","宋体";text-shadow:1px 1px 1px #14501a;cursor:pointer;font-style:italic}
+#startbtn:hover{background:linear-gradient(180deg,#7ad46f,#4cb044 40%,#317f2d)}
+#startbtn .f{width:16px;height:16px;background:#fff;border:2px solid #2c7a28;display:inline-block}
+.tasks{flex:1;display:flex;gap:3px;padding:0 4px;overflow:hidden}
+.tbtn{height:26px;min-width:120px;max-width:180px;display:flex;align-items:center;gap:6px;padding:0 8px;background:linear-gradient(180deg,#5a9df0,#2c6fd0);border:1px solid #1847a8;color:#fff;font-size:11px;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tbtn.act{background:linear-gradient(180deg,#1e50b0,#0f3a86);border-color:#0c2f6e}
+.tray{height:34px;display:flex;align-items:center;gap:10px;padding:0 10px;background:linear-gradient(180deg,#2f86f0,#1a63cf);border-left:1px solid #6ba6ff;color:#fff;font-size:11px}
+.tray .dot{width:9px;height:9px;background:#9fe870;border:1px solid #2c7a28}
+#clock{font-size:12px;letter-spacing:.5px}
+
+/* ===== 开始菜单 ===== */
+#startmenu{position:absolute;left:2px;bottom:36px;width:412px;background:#fff;border:1px solid #0831d9;box-shadow:2px -2px 10px rgba(0,0,0,.45);display:none;z-index:9000}
+#startmenu.on{display:block}
+#startmenu .hd{height:58px;background:linear-gradient(180deg,#1a6cd8,#0a4bb5);display:flex;align-items:center;gap:10px;padding:0 10px;color:#fff;border-bottom:2px solid #ff9c00}
+#startmenu .hd .av{width:38px;height:38px;border:2px solid #d6e6ff;background:linear-gradient(160deg,#9fc0ea,#5f86bd);flex:none}
+#startmenu .hd .nm{font:bold 14px "Tahoma","宋体";text-shadow:1px 1px 2px rgba(0,0,0,.4)}
+#startmenu .hd .sub{font-size:10px;opacity:.8}
+#startmenu .body{display:flex;background:#fff}
+#startmenu .col{flex:1;padding:6px 0}
+#startmenu .col.right{background:linear-gradient(180deg,#dbe9fb,#c3daf5);border-left:1px solid #95bdee}
+#startmenu .it{display:flex;align-items:center;gap:9px;padding:6px 10px;font-size:12px;cursor:pointer}
+#startmenu .it:hover{background:#2f71cd;color:#fff}
+#startmenu .it .ic{width:22px;height:22px;flex:none}
+#startmenu .it .ic svg{width:22px;height:22px;display:block}
+#startmenu .it b{font-weight:bold}
+#startmenu .ttl{font-size:10px;color:#7a6a4a;padding:4px 12px 2px;letter-spacing:1px}
+#startmenu .ft{height:34px;background:linear-gradient(180deg,#2f63b0,#1c4a8f);display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:0 12px;color:#fff;font-size:12px}
+#startmenu .ft span{cursor:pointer;padding:3px 7px}
+#startmenu .ft span:hover{background:rgba(255,255,255,.16)}
+
+/* ===== 记事本菜单 ===== */
+.menubar{display:flex;background:#ece9d8;border-bottom:1px solid #aca899;font-size:12px;flex:none;z-index:6}
+.menubar .m{padding:3px 9px;cursor:default;position:relative;user-select:none}
+.menubar .m:hover,.menubar .m.on{background:#316ac5;color:#fff}
+.menu{position:absolute;top:100%;left:0;background:#fff;border:1px solid #aca899;box-shadow:2px 2px 6px rgba(0,0,0,.3);min-width:186px;padding:2px;display:none;z-index:30;color:#000}
+.menu.on{display:block}
+.menu .mi{padding:4px 22px 4px 26px;white-space:nowrap;cursor:default;position:relative}
+.menu .mi:hover{background:#316ac5;color:#fff}
+.menu .sp{height:1px;background:#d6d2c2;margin:3px}
+.menu .mi.dis{color:#a6a6a6}
+.menu .mi.dis:hover{background:transparent;color:#a6a6a6}
+.menu .kbd{float:right;color:#888;font-size:11px;margin-left:22px}
+.menu .mi:hover .kbd{color:#fff}
+
+/* ===== 资源管理器 ===== */
+.xpbar{display:flex;align-items:center;gap:3px;padding:3px 5px;background:linear-gradient(180deg,#fdfdfd,#ece9d8);border-bottom:1px solid #aca899;flex:none}
+.xpbar .tb2{height:22px;min-width:24px;border:1px solid transparent;background:transparent;font-size:11px;cursor:pointer;padding:0 6px;display:flex;align-items:center;gap:4px;color:#1a1a1a}
+.xpbar .tb2:hover{border-color:#b6d4f5;background:#e8f0fb}
+.xpbar .tb2:disabled{color:#a6a6a6}
+.xpaddr{flex:1;height:21px;border:1px solid #7f9db9;background:#fff;font:11px Consolas,"宋体";padding:0 5px;outline:none}
+.filegrid{display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;padding:8px;background:#fff;min-height:100%}
+.fitem{width:98px;padding:6px 2px;text-align:center;cursor:default;border:1px solid transparent}
+.fitem .ic{width:32px;height:32px;margin:0 auto 3px}
+.fitem .ic svg{width:32px;height:32px;display:block}
+.fitem span{display:block;font-size:11px;line-height:1.25;word-break:break-all;color:#111}
+.fitem:hover{border:1px dotted #7f9db9}
+.fitem.sel{background:#316ac5;border:1px dotted #fff}
+.fitem.sel span{color:#fff}
+.filelist{background:#fff;padding:4px 0;min-height:100%}
+.frow{display:flex;align-items:center;gap:8px;padding:3px 10px;font-size:12px;cursor:default;border:1px solid transparent}
+.frow .ic{width:18px;height:18px;flex:none}
+.frow .ic svg{width:18px;height:18px;display:block}
+.frow .sz{margin-left:auto;color:#666;font-size:11px}
+.frow:hover{background:#e8f0fb}
+.frow.sel{background:#316ac5;color:#fff}
+.frow.sel .sz{color:#dbe8ff}
+
+/* ===== 关机 ===== */
+#shutdown{background:#000;display:none;color:#e6e6e6}
+#shutdown.on{display:block}
+#shutdown .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#shutdown .big{font:22px/1.6 "Tahoma","宋体";letter-spacing:2px}
+#shutdown .sm{font-size:12px;color:#9a9a9a;letter-spacing:1px}
+#shutdown .pw{width:280px;height:10px;border:1px solid #3a3a3a;background:#111;overflow:hidden}
+#shutdown .pw i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f6fd0,#79b0ff);transition:width .2s}
+
+/* ===== 通用弹窗 / 结局 ===== */
+#ending{background:#000;color:#cfcfcf;padding:36px 110px;font:13px/1.9 "宋体",SimSun;white-space:normal;display:none;overflow:hidden}
+#ending.on{display:block}
+#evText{white-space:pre-wrap}
+#ending .cursor{display:inline-block;width:9px;height:16px;background:#cfcfcf;vertical-align:-2px;animation:blink 1s steps(2,start) infinite}
+#ending .next{margin-top:26px;color:#7fb0ff;cursor:pointer;font-size:13px;display:inline-block}
+#ending .next:hover{text-decoration:underline}
+#ending .cont{display:inline-block;margin-top:34px;padding:9px 44px;border:1px solid #56657a;background:linear-gradient(180deg,#1b2530,#0c1218);color:#cfe0f2;font-size:14px;letter-spacing:6px;cursor:pointer}
+#ending .cont:hover{border-color:#8fb4dd;color:#fff;background:linear-gradient(180deg,#243244,#101822)}
+#ending.credit-mode{display:flex;align-items:center;justify-content:center;padding:0}
+.creditbox{text-align:center;animation:fadein 1.4s ease both}
+.creditbox .sig{font:600 clamp(34px,5.4vw,64px)/1.4 "宋体",SimSun;color:#e6eef7;letter-spacing:4px;text-shadow:0 0 22px rgba(140,180,230,.22)}
+.creditbox .next{margin-top:52px;color:#5f7691;cursor:pointer;font-size:12px;letter-spacing:2px}
+.creditbox .next:hover{color:#9dc4ff}
+.evcard{margin-top:30px;border:1px solid #4a5666;background:#0d1218;padding:26px 34px;max-width:620px;font:13px/2.1 Consolas,"宋体";color:#cfdae6;animation:fadein .8s ease}
+.evcard .row{display:flex;gap:18px}
+.evcard .k{color:#7b8b9d;width:66px;flex:none}
+.evcard .v{color:#eaf1f8}
+.evcard h4{margin:0 0 14px;font:bold 13px/1 "宋体";color:#a3b3c6;letter-spacing:4px}
+.evfoot{margin-top:22px;color:#7b8794;font-size:12px;line-height:2}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.crt{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,.16) 0px,rgba(0,0,0,.16) 1px,transparent 1px,transparent 3px);opacity:.22;z-index:8000}
+.vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 150px 40px rgba(0,0,0,.55);z-index:8001}
+.bbs{background:#fff;color:#222;padding:0;font:12px/1.7 "宋体",SimSun}
+.bbs .top{background:linear-gradient(180deg,#2b5ba8,#173f7d);color:#fff;padding:8px 12px;font-weight:bold}
+.bbs .nav{background:#dbe6f5;border-bottom:1px solid #9bb3d4;padding:5px 12px;color:#1c3f70}
+.bbs .ct{padding:12px 14px}
+.bbs a{color:#0b3fa8;text-decoration:underline;cursor:pointer}
+.bbs table{width:100%;border-collapse:collapse;font-size:12px}
+.bbs th{background:#e8eef8;border:1px solid #b9c9e0;padding:5px;text-align:left;font-weight:normal;color:#274a7a}
+.bbs td{border:1px solid #cfdcee;padding:5px}
+.ie-load{background:#fff;height:100%;display:flex;align-items:center;justify-content:center;color:#666;font-size:12px}
+table.sheet{border-collapse:collapse;font:12px "宋体";width:100%;background:#fff}
+table.sheet th,table.sheet td{border:1px solid #b9b9b9;padding:4px 7px;text-align:left}
+table.sheet th{background:#e8e8e8}
+.crt-mode{image-rendering:pixelated}
+::-webkit-scrollbar{width:16px;height:16px}
+::-webkit-scrollbar-track{background:#f0f0ea;border-left:1px solid #d0d0c8}
+::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#fdfcf9,#dcd9cc);border:1px solid #9c9a92}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div class="screen on" id="boot"></div>
+
+    <div class="screen" id="login">
+      <div class="lgband">
+        <div class="t1">青榆中学 · 校园网</div>
+        <div class="t2">QINGYU MIDDLE SCHOOL<br>NETWORK CENTER · 1998</div>
+      </div>
+      <div class="lgwrap">
+        <div class="lgleft">
+          <h3>登录到 Windows</h3>
+          <div class="sub">青榆中学网络中心 · 教学机房专用终端</div>
+          <label>用户名</label>
+          <input id="lgUser" value="QY-PC-07" readonly>
+          <label>密码</label>
+          <input id="lgPass" type="password" placeholder="请输入开机密码" autocomplete="off">
+          <div class="lgerr" id="lgErr"></div>
+          <button class="xpbtn" id="lgBtn">确定 (O)</button>
+          <button class="xpbtn" id="lgHelp">关于本机</button>
+        </div>
+      </div>
+      <div class="lgfoot">
+        <span>本机编号 QY-PC-07　·　机位 7 号　·　操作系统 Windows 2000 Professional</span>
+        <span style="margin-left:auto">网络中心成立于 1998 年 11 月 7 日</span>
+      </div>
+    </div>
+
+    <div class="screen" id="desktop">
+      <div id="wallpaper"></div>
+      <div id="icons"></div>
+      <div id="winlayer"></div>
+      <div id="startbar">
+        <div id="startbtn"><span class="f"></span>开始</div>
+        <div class="tasks" id="tasks"></div>
+        <div class="tray">
+          <span class="dot" id="trayNet" title="本地连接：已连接"></span>
+          <span id="trayVol" style="cursor:pointer;font-size:12px" title="音量">音量</span>
+          <span id="clock" style="cursor:pointer" title="日期和时间">23:41</span>
+        </div>
+      </div>
+      <div id="startmenu">
+        <div class="hd">
+          <div class="av"></div>
+          <div>
+            <div class="nm">QY-PC-07</div>
+            <div class="sub">青榆中学网络中心 · 管理员</div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="col" id="smLeft"></div>
+          <div class="col right" id="smRight"></div>
+        </div>
+        <div class="ft">
+          <span style="margin-right:auto;opacity:.85">青榆中学 · 网络中心</span>
+          <span id="smLogoff">注销</span>
+          <span id="smOff">关闭计算机</span>
+        </div>
+      </div>
+      <div class="crt"></div>
+      <div class="vig"></div>
+      <div id="ctxmenu"></div>
+      <div id="selRect"></div>
+    </div>
+
+    <div class="screen" id="shutdown">
+      <div class="mid" id="sdMid"></div>
+    </div>
+
+    <div class="screen" id="ending"></div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ===================== 基础工具 ===================== */
+const STAGE_W = 1280, STAGE_H = 800;
+const stage = document.getElementById('stage');
+function fitStage(){
+  const s = Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H);
+  stage.style.transform = 'scale(' + s + ')';
+  stage.style.left = Math.round((window.innerWidth - STAGE_W * s) / 2) + 'px';
+  stage.style.top  = Math.round((window.innerHeight - STAGE_H * s) / 2) + 'px';
+}
+window.addEventListener('resize', fitStage); fitStage();
+
+const $ = (sel, root) => (root || document).querySelector(sel);
+function E(tag, cls, html){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ===================== 存档 ===================== */
+const SAVE_KEY = 'qy_pc07_save_v2';
+const S = { gates:{}, clues:[], flags:{}, loop:0, notes:'' };
+function loadSave(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    Object.assign(S, d);
+    if (!S.gates) S.gates = {};
+    if (!S.clues) S.clues = [];
+    if (!S.flags) S.flags = {};
+  }catch(e){}
+}
+function saveSave(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
+}
+
+/* ===================== 图标 ===================== */
+const ICONS = {
+pc:'<svg viewBox="0 0 32 32"><rect x="2" y="4" width="28" height="19" fill="#d6d3cb" stroke="#4a4a4a"/><rect x="4" y="6" width="24" height="15" fill="#1d3f6e"/><path d="M6 19l6-8 5 6 3-3 6 5z" fill="#2f6f3f"/><rect x="12" y="23" width="8" height="4" fill="#b8b5ad" stroke="#4a4a4a"/><rect x="8" y="27" width="16" height="3" fill="#8e8b84" stroke="#4a4a4a"/></svg>',
+folder:'<svg viewBox="0 0 32 32"><path d="M2 8h10l2 3h16v15H2z" fill="#f5c552" stroke="#8a6a12"/><path d="M2 12h28" stroke="#8a6a12"/></svg>',
+txt:'<svg viewBox="0 0 32 32"><path d="M6 2h14l6 6v22H6z" fill="#fdfdfd" stroke="#4a4a4a"/><path d="M20 2v6h6" fill="#e6e6e6" stroke="#4a4a4a"/><g stroke="#9a9a9a"><path d="M9 13h14M9 17h14M9 21h10"/></g></svg>',
+rar:'<svg viewBox="0 0 32 32"><path d="M8 2h16v28H8z" fill="#e8e6df" stroke="#4a4a4a"/><g fill="#9a978f"><rect x="14" y="4" width="4" height="3"/><rect x="14" y="9" width="4" height="3"/><rect x="14" y="14" width="4" height="3"/></g><rect x="12" y="19" width="8" height="7" fill="#c9a227" stroke="#7a6112"/></svg>',
+img:'<svg viewBox="0 0 32 32"><rect x="2" y="5" width="28" height="22" fill="#fff" stroke="#4a4a4a"/><rect x="4" y="7" width="24" height="18" fill="#bcd7ea"/><circle cx="10" cy="13" r="3" fill="#f5c552"/><path d="M4 25l8-9 6 6 4-4 6 7z" fill="#5b8f5a"/></svg>',
+ie:'<svg viewBox="0 0 32 32"><circle cx="16" cy="17" r="11" fill="#1a6fc4"/><path d="M4 12c8-8 20-6 24 1" stroke="#f2cf4a" stroke-width="4" fill="none"/><path d="M16 6c6 0 10 5 10 11s-4 11-10 11" fill="none" stroke="#0d4f92"/></svg>',
+cmd:'<svg viewBox="0 0 32 32"><rect x="2" y="5" width="28" height="22" fill="#0d0d0d" stroke="#4a4a4a"/><text x="5" y="16" font-family="Consolas,monospace" font-size="9" fill="#dcdcdc">C:\\&gt;</text><rect x="5" y="19" width="10" height="2" fill="#dcdcdc"/></svg>',
+mail:'<svg viewBox="0 0 32 32"><rect x="2" y="8" width="28" height="18" fill="#f7f3e2" stroke="#4a4a4a"/><path d="M2 8l14 10L30 8" fill="none" stroke="#4a4a4a"/></svg>',
+player:'<svg viewBox="0 0 32 32"><rect x="2" y="4" width="28" height="20" fill="#2b2b2b" stroke="#4a4a4a"/><rect x="4" y="6" width="16" height="16" fill="#123a12"/><circle cx="25" cy="10" r="2" fill="#8a8a8a"/><circle cx="25" cy="16" r="2" fill="#8a8a8a"/><rect x="10" y="26" width="12" height="3" fill="#6a6a6a"/></svg>',
+bin:'<svg viewBox="0 0 32 32"><path d="M8 9h16l-2 20H10z" fill="#c8c8c8" stroke="#4a4a4a"/><path d="M6 6h20v3H6z" fill="#9a9a9a" stroke="#4a4a4a"/><path d="M13 12v14M16 12v14M19 12v14" stroke="#7a7a7a"/></svg>',
+tool:'<svg viewBox="0 0 32 32"><path d="M20 4a8 8 0 00-7 12L4 25l4 4 9-9a8 8 0 0012-9l-5 5-4-1-1-4z" fill="#b9b9b9" stroke="#4a4a4a"/></svg>',
+book:'<svg viewBox="0 0 32 32"><path d="M4 6h11v22H4z" fill="#b03a2e" stroke="#4a4a4a"/><path d="M17 6h11v22H17z" fill="#d9534f" stroke="#4a4a4a"/><path d="M9 10h2M9 14h2M22 10h2M22 14h2" stroke="#fff"/></svg>',
+net:'<svg viewBox="0 0 32 32"><rect x="3" y="14" width="10" height="8" fill="#cfcfcf" stroke="#4a4a4a"/><rect x="19" y="14" width="10" height="8" fill="#cfcfcf" stroke="#4a4a4a"/><path d="M13 18h6" stroke="#4a4a4a"/><circle cx="16" cy="7" r="4" fill="#4a8fd4" stroke="#2a4a7a"/></svg>',
+lock:'<svg viewBox="0 0 32 32"><rect x="7" y="14" width="18" height="14" fill="#e0c060" stroke="#6a5410"/><path d="M11 14v-4a5 5 0 0110 0v4" fill="none" stroke="#6a5410" stroke-width="3"/><circle cx="16" cy="21" r="2.5" fill="#3a2f08"/></svg>',
+key:'<svg viewBox="0 0 32 32"><circle cx="11" cy="12" r="6" fill="none" stroke="#c9a227" stroke-width="3"/><path d="M15 16l13 13M23 21l4-4M27 25l3-3" stroke="#c9a227" stroke-width="3" fill="none"/></svg>'
+};
+function iconSvg(k){ return ICONS[k] || ICONS.txt; }
+
+/* ===================== 窗口管理 ===================== */
+const winLayer = document.getElementById('winlayer');
+let zTop = 10, winSeq = 0;
+const WINS = {};
+function focusWin(id){
+  const w = WINS[id]; if (!w) return;
+  w.el.style.zIndex = ++zTop;
+  document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('act'));
+  if (w.task) w.task.classList.add('act');
+}
+function openWin(opt){
+  const id = opt.id || ('w' + (++winSeq));
+  if (WINS[id]){ WINS[id].el.style.display = 'flex'; focusWin(id); return WINS[id]; }
+  const el = E('div', 'win' + (opt.dlg ? ' dlg' : ''));
+  const w = opt.w || 520, h = opt.h || 360;
+  el.style.width = w + 'px';
+  if (!opt.dlg) el.style.height = h + 'px';
+  const cx = opt.x != null ? opt.x : 130 + (Object.keys(WINS).length % 7) * 26;
+  const cy = opt.y != null ? opt.y : 44 + (Object.keys(WINS).length % 7) * 24;
+  el.style.left = cx + 'px'; el.style.top = cy + 'px';
+  el.style.zIndex = ++zTop;
+
+  const tb = E('div', 'tb');
+  tb.innerHTML = '<span class="ti">' + esc(opt.title || '窗口') + '</span>';
+  const bMin = E('button', null, '_'); bMin.title = '最小化';
+  const bMax = E('button', null, '□'); bMax.title = '最大化';
+  const bCls = E('button', 'cl', '×'); bCls.title = '关闭';
+  tb.appendChild(bMin);
+  if (!opt.dlg) tb.appendChild(bMax);
+  tb.appendChild(bCls);
+  const bd = E('div', 'bd');
+  if (opt.dlg){ bd.style.flex = 'none'; }
+
+  el.appendChild(tb); el.appendChild(bd);
+  winLayer.appendChild(el);
+
+  const rec = { el, bd, id, task:null, title:opt.title || '窗口', onClose:opt.onClose, maxed:false, prev:null };
+  WINS[id] = rec;
+  if (!opt.dlg){
+    const task = E('div', 'tbtn');
+    task.innerHTML = '<span style="overflow:hidden;text-overflow:ellipsis">' + esc(opt.title || '窗口') + '</span>';
+    task.title = opt.title || '窗口';
+    task.onclick = () => {
+      if (el.style.display === 'none'){ el.style.display = 'flex'; focusWin(id); }
+      else if (+el.style.zIndex === zTop) { el.style.display = 'none'; task.classList.remove('act'); }
+      else focusWin(id);
+    };
+    document.getElementById('tasks').appendChild(task);
+    rec.task = task;
+  }
+  bCls.onclick = () => closeWin(id);
+  bMin.onclick = () => {
+    if (rec.task){ el.style.display = 'none'; rec.task.classList.remove('act'); }
+  };
+  bMax.onclick = () => toggleMax(rec);
+  el.addEventListener('mousedown', () => { el.style.zIndex = ++zTop; if (rec.task){ document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('act')); rec.task.classList.add('act'); } }, true);
+
+  // 拖动标题栏
+  let dx = 0, dy = 0, drag = false;
+  tb.addEventListener('mousedown', ev => {
+    if (ev.target.tagName === 'BUTTON' || rec.maxed) return;
+    drag = true; dx = ev.clientX; dy = ev.clientY;
+    const ox = parseInt(el.style.left, 10), oy = parseInt(el.style.top, 10);
+    const s = currentScale();
+    const mv = e2 => {
+      if (!drag) return;
+      let nx = ox + (e2.clientX - dx) / s, ny = oy + (e2.clientY - dy) / s;
+      nx = Math.max(-w + 120, Math.min(STAGE_W - 60, nx));
+      ny = Math.max(0, Math.min(STAGE_H - 90, ny));
+      el.style.left = nx + 'px'; el.style.top = ny + 'px';
+    };
+    const up = () => { drag = false; document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); };
+    document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+    ev.preventDefault();
+  });
+  tb.addEventListener('dblclick', ev => { if (ev.target.tagName !== 'BUTTON' && !opt.dlg) toggleMax(rec); });
+
+  // 右下角拖拽改尺寸
+  if (!opt.dlg && opt.resize !== false){
+    const rz = E('div', 'rz');
+    el.appendChild(rz);
+    rz.addEventListener('mousedown', ev => {
+      ev.preventDefault(); ev.stopPropagation();
+      const ow = el.offsetWidth, oh = el.offsetHeight, sx = ev.clientX, sy = ev.clientY, s = currentScale();
+      const mv = e2 => {
+        const nw = Math.max(280, ow + (e2.clientX - sx) / s);
+        const nh = Math.max(140, oh + (e2.clientY - sy) / s);
+        el.style.width = Math.round(nw) + 'px';
+        el.style.height = Math.round(nh) + 'px';
+      };
+      const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); };
+      document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+    });
+  }
+
+  if (opt.body != null) bd.innerHTML = opt.body;
+  if (opt.mount) opt.mount(bd, rec);
+  focusWin(id);
+  return rec;
+}
+function toggleMax(rec){
+  const el = rec.el;
+  if (rec.maxed){
+    el.style.left = rec.prev.l; el.style.top = rec.prev.t;
+    el.style.width = rec.prev.w; el.style.height = rec.prev.h;
+    rec.maxed = false;
+  } else {
+    rec.prev = { l: el.style.left, t: el.style.top, w: el.style.width, h: el.style.height };
+    el.style.left = '0px'; el.style.top = '0px';
+    el.style.width = STAGE_W + 'px'; el.style.height = (STAGE_H - 34) + 'px';
+    rec.maxed = true;
+  }
+  if (rec.bd && rec.bd._onResize) rec.bd._onResize();
+}
+function currentScale(){
+  const m = /scale\(([\d.]+)\)/.exec(stage.style.transform || '');
+  return m ? parseFloat(m[1]) : 1;
+}
+function closeWin(id){
+  const w = WINS[id]; if (!w) return;
+  if (w.onClose) w.onClose();
+  w.el.remove(); if (w.task) w.task.remove();
+  delete WINS[id];
+}
+
+/* ===================== 弹窗 ===================== */
+function msg(title, text, opts){
+  opts = opts || {};
+  const bdHtml = '<div style="font:13px/1.9 \'宋体\';white-space:pre-wrap;margin-bottom:16px">' + esc(text) + '</div>' +
+    '<div style="text-align:right"><button class="xpbtn" data-ok>确定</button></div>';
+  const rec = openWin({ title: title || 'Windows', dlg: true, w: opts.w || 400, body: bdHtml,
+    x: opts.x || 420, y: opts.y || 250 });
+  $('[data-ok]', rec.bd).onclick = () => { closeWin(rec.id); if (opts.onOk) opts.onOk(); };
+  rec.el.style.height = 'auto';
+  return rec;
+}
+function passwordDlg(cfg){
+  // cfg: {title, tip, hint, onOk, x, y, okText}
+  const html = '' +
+   '<div style="font:13px/1.85 \'宋体\';margin-bottom:12px;white-space:pre-wrap">' + esc(cfg.tip || '') + '</div>' +
+   '<input id="pdIn" style="width:100%;height:26px;border:1px solid #7f9db9;padding:0 8px;font:13px Consolas,\'宋体\';outline:none" autocomplete="off">' +
+   '<div id="pdMsg" style="color:#b00000;font-size:12px;height:18px;margin-top:6px"></div>' +
+   '<div style="text-align:right;margin-top:4px"><button class="xpbtn" id="pdOk">确定</button><button class="xpbtn" id="pdCancel">取消</button></div>';
+  const rec = openWin({ title: cfg.title || '请输入密码', dlg: true, w: cfg.w || 400, body: html,
+    x: cfg.x || 430, y: cfg.y || 260 });
+  rec.el.style.height = 'auto';
+  const input = $('#pdIn', rec.bd), m = $('#pdMsg', rec.bd);
+  setTimeout(() => input.focus(), 30);
+  const go = () => {
+    const v = input.value.trim();
+    if (!v){ m.textContent = '不能为空。'; return; }
+    const r = cfg.onOk(v);
+    if (r === true) closeWin(rec.id);
+    else m.textContent = r || '口令不正确。';
+  };
+  $('#pdOk', rec.bd).onclick = go;
+  $('#pdCancel', rec.bd).onclick = () => closeWin(rec.id);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  return rec;
+}
+function notify(text){
+  const n = E('div', null, esc(text));
+  n.style.cssText = 'position:absolute;right:18px;bottom:48px;max-width:320px;background:linear-gradient(180deg,#fffde8,#f2e6b8);border:1px solid #8a6a12;padding:8px 12px;font:12px/1.6 "宋体";z-index:9500;box-shadow:2px 2px 6px rgba(0,0,0,.4)';
+  stage.appendChild(n);
+  setTimeout(() => n.remove(), 4200);
+}
+
+/* ===================== 开机 ===================== */
+const BOOT_LINES = [
+'Qingyu BIOS v4.51PG  (C) 1998 Qingyu Middle School',
+'',
+'Pentium III 733MHz  /  Memory Test : 262144K OK',
+'',
+'Detecting IDE Primary Master ... QY-2003-0471',
+'Detecting IDE Primary Slave  ... None',
+'Detecting Network Card       ... RTL8139  10/100M',
+'Detecting CD-ROM             ... None',
+'',
+'CMOS checksum error - Defaults loaded.',
+'System Date : 2003-11-07   23:41:07',
+'WARNING: Time service unreachable. Clock will not advance.',
+'',
+'Starting Windows 2000 Professional ...',
+'',
+'<span class="bcur"></span>'
+];
+function runBoot(){
+  const box = document.getElementById('boot');
+  box.innerHTML = '';
+  let i = 0, done = false;
+  const go = () => {
+    if (done) return;
+    done = true;
+    box.onclick = null;
+    document.removeEventListener('keydown', go);
+    showScreen('login');
+  };
+  box.onclick = go;
+  document.addEventListener('keydown', go);
+  const tick = () => {
+    if (i >= BOOT_LINES.length) return;
+    box.insertAdjacentHTML('beforeend', BOOT_LINES[i] + '\n');
+    i++;
+    setTimeout(tick, i < 3 ? 240 : 130);
+  };
+  tick();
+  setTimeout(() => {
+    if (done) return;
+    box.insertAdjacentHTML('beforeend', '\n\n<span style="color:#8fb8ff">[ 点击屏幕 / 按任意键 进入登录 ]</span>');
+  }, 1900);
+}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+
+/* ===================== 登录 ===================== */
+function initLogin(){
+  const btn = document.getElementById('lgBtn'), inp = document.getElementById('lgPass'), err = document.getElementById('lgErr');
+  const help = document.getElementById('lgHelp');
+  const go = () => {
+    const v = inp.value.trim();
+    if (v === '1107'){
+      err.textContent = '';
+      S.gates.login = true; saveSave();
+      startDesktop();
+    } else {
+      err.textContent = '密码错误。';
+      const box = document.querySelector('.lgleft');
+      box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+    }
+  };
+  btn.onclick = go;
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  help.onclick = () => msg('关于本机', '青榆中学 网络中心 · 终端 QY-PC-07\n机位：7 号\n系统：Windows 2000 Professional SP2\n内存：256 MB\n\n上次登录：2003-11-07 23:41:07\n本次登录：2003-11-07 23:41\n\n初始密码：建站日期（月+日，四位）\n（本机为教学机房专用终端，登录问题请联系值班人员，内线 8072。）', { x: 90, y: 120 });
+}
+
+/* ===================== 桌面 ===================== */
+const DESK_ICONS = () => {
+  const list = [
+    { key:'pc',   label:'我的电脑', act:()=>openFolder(ROOT_PATH) },
+    { key:'folder', label:'我的文档', act:()=>openFolder('C:/我的文档/') },
+    { key:'bin',  label:'回收站', act:()=>openFolder('C:/回收站/') },
+    { key:'ie',   label:'Internet Explorer', act:()=>openBrowser() },
+    { key:'net',  label:'青榆校园网', act:()=>openBrowser('http://www.qy-campus.net/') },
+    { key:'cmd',  label:'命令提示符', act:()=>openCmd() },
+    { key:'tool', label:'密码学工具箱', act:()=>openToolbox() },
+    { key:'book', label:'调查笔记', act:()=>openClues() },
+    { key:'player', label:'播放器', act:()=>openPlayer() }
+  ];
+  if (S.flags.rar) list.push({ key:'rar', label:'备份2003', act:()=>openFolder('D:/备份/') });
+  if (S.flags.server) list.push({ key:'lock', label:'证据包.exe', act:()=>openEvidence() });
+  if (S.flags.evidence) list.push({ key:'key', label:'最后一节课.exe', act:()=>openFinal() });
+  return list;
+};
+const ICON_W = 92, ICON_H = 82, GRID_X = 96, GRID_Y = 88, PAD_X = 12, PAD_Y = 8, COLS_ROWS = 8;
+function clearIconSel(){ document.querySelectorAll('.dicon.sel').forEach(d => d.classList.remove('sel')); }
+function iconAt(label){
+  return Array.prototype.find.call(document.querySelectorAll('.dicon'), d => d.dataset.label === label);
+}
+function layoutIconsAuto(){
+  const pos = S.iconPos = {};
+  DESK_ICONS().forEach((ic, i) => {
+    pos[ic.label] = { x: PAD_X + Math.floor(i / COLS_ROWS) * GRID_X, y: PAD_Y + (i % COLS_ROWS) * GRID_Y };
+  });
+  saveSave();
+  renderIcons();
+}
+function renderIcons(){
+  const box = document.getElementById('icons');
+  box.innerHTML = '';
+  const pos = S.iconPos || (S.iconPos = {});
+  DESK_ICONS().forEach((ic, i) => {
+    const d = E('div', 'dicon');
+    d.dataset.label = ic.label;
+    d.innerHTML = '<div class="ic">' + iconSvg(ic.key) + '</div><span>' + esc(ic.label) + '</span>';
+    let p = pos[ic.label];
+    if (!p) p = pos[ic.label] = { x: PAD_X + Math.floor(i / COLS_ROWS) * GRID_X, y: PAD_Y + (i % COLS_ROWS) * GRID_Y };
+    p.x = Math.max(0, Math.min(STAGE_W - ICON_W, p.x));
+    p.y = Math.max(0, Math.min(STAGE_H - 70 - ICON_H, p.y));
+    d.style.left = p.x + 'px'; d.style.top = p.y + 'px';
+    bindIcon(d, ic, pos);
+    box.appendChild(d);
+  });
+  refreshProgress();
+}
+function bindIcon(d, ic, pos){
+  let downX = 0, downY = 0, offX = 0, offY = 0, dragging = false;
+  d.addEventListener('mousedown', ev => {
+    if (ev.button !== 0) return;
+    ev.stopPropagation(); hideCtx();
+    clearIconSel(); d.classList.add('sel');
+    const s = currentScale(), r = d.getBoundingClientRect();
+    offX = (ev.clientX - r.left) / s; offY = (ev.clientY - r.top) / s;
+    downX = ev.clientX; downY = ev.clientY; dragging = false;
+    const mv = e2 => {
+      if (!dragging && Math.abs(e2.clientX - downX) + Math.abs(e2.clientY - downY) < 5) return;
+      dragging = true; d.classList.add('dragging');
+      const base = stage.getBoundingClientRect();
+      let nx = (e2.clientX - base.left) / s - offX;
+      let ny = (e2.clientY - base.top) / s - offY;
+      nx = Math.max(0, Math.min(STAGE_W - ICON_W, nx));
+      ny = Math.max(0, Math.min(STAGE_H - 70 - ICON_H, ny));
+      d.style.left = nx + 'px'; d.style.top = ny + 'px';
+    };
+    const up = () => {
+      document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up);
+      d.classList.remove('dragging');
+      if (dragging){
+        const nx = Math.max(0, Math.round(parseFloat(d.style.left) / 4) * 4);
+        const ny = Math.max(0, Math.round(parseFloat(d.style.top) / 4) * 4);
+        d.style.left = nx + 'px'; d.style.top = ny + 'px';
+        pos[ic.label] = { x: nx, y: ny }; saveSave();
+      }
+    };
+    document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+    ev.preventDefault();
+  });
+  d.addEventListener('click', ev => { ev.stopPropagation(); clearIconSel(); d.classList.add('sel'); hideCtx(); });
+  d.addEventListener('dblclick', ev => { ev.stopPropagation(); d.classList.remove('sel'); ic.act(); });
+  d.addEventListener('contextmenu', ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    hideCtx(); clearIconSel(); d.classList.add('sel');
+    showCtx(ev.clientX, ev.clientY, [
+      { label: '打开', bold: true, fn: ic.act },
+      { label: '资源管理器', fn: () => {
+          const map = { '我的电脑':'C:/', '我的文档':'C:/我的文档/', '回收站':'C:/回收站/', '备份2003':'D:/备份/' };
+          if (map[ic.label]) openFolder(map[ic.label]); else ic.act();
+        } },
+      { sp: true },
+      { label: '创建快捷方式', dis: true },
+      { label: '删除', dis: true },
+      { label: '重命名', dis: true },
+      { sp: true },
+      { label: '属性', fn: () => msg(ic.label + ' 属性', '类型：' + (ic.key === 'folder' || ic.key === 'pc' ? '文件夹' : '应用程序') + '\n位置：桌面\n大小：' + (ic.key === 'txt' ? '1.02 KB' : '—') + '\n创建时间：2003-11-06 17:22\n\n（该对象由网络中心统一部署，禁止修改。）', { x: 300, y: 180 }) }
+    ]);
+  });
+}
+function initDesktopSurface(){
+  const desk = document.getElementById('desktop');
+  const rect = document.getElementById('selRect');
+  let marquee = null;
+  desk.addEventListener('mousedown', ev => {
+    if (ev.button === 2) return;
+    const onIcon = ev.target.closest('.dicon');
+    const inUI = ev.target.closest('.win') || ev.target.closest('#startbar') || ev.target.closest('#startmenu');
+    if (onIcon || inUI) return;
+    clearIconSel(); hideCtx(); hideStart();
+    const s = currentScale(), base = stage.getBoundingClientRect();
+    const sx = (ev.clientX - base.left) / s, sy = (ev.clientY - base.top) / s;
+    marquee = { sx, sy, x: sx, y: sy };
+    const mv = e2 => {
+      const cx = (e2.clientX - base.left) / s, cy = (e2.clientY - base.top) / s;
+      marquee.x = Math.max(0, Math.min(STAGE_W, cx)); marquee.y = Math.max(0, Math.min(STAGE_H - 34, cy));
+      const l = Math.min(marquee.sx, marquee.x), t = Math.min(marquee.sy, marquee.y);
+      const w = Math.abs(marquee.x - marquee.sx), h = Math.abs(marquee.y - marquee.sy);
+      rect.style.display = 'block';
+      rect.style.left = l + 'px'; rect.style.top = t + 'px';
+      rect.style.width = w + 'px'; rect.style.height = h + 'px';
+      document.querySelectorAll('.dicon').forEach(d => {
+        const dl = parseFloat(d.style.left), dt = parseFloat(d.style.top);
+        const hit = dl + ICON_W > l && dl < l + w && dt + ICON_H > t && dt < t + h;
+        d.classList.toggle('sel', hit);
+      });
+    };
+    const up = () => {
+      document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up);
+      rect.style.display = 'none'; marquee = null;
+    };
+    document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+  });
+  desk.addEventListener('contextmenu', ev => {
+    if (ev.target.closest('.dicon') || ev.target.closest('.win') || ev.target.closest('#startbar') || ev.target.closest('#startmenu')) return;
+    ev.preventDefault(); hideStart();
+    showDeskMenu(ev.clientX, ev.clientY);
+  });
+}
+function showDeskMenu(x, y){
+  const auto = !!S.flags.autoArrange;
+  showCtx(x, y, [
+    { label: '查看', dis: false, fn: () => notify('查看方式：大图标（经典 Windows 2000 样式）') },
+    { label: '排列图标', fn: () => {
+        showCtx(x, y, [
+          { label: '按名称', fn: () => {
+              const pos = S.iconPos = {};
+              const key = l => (/^[A-Za-z]/.test(l) ? '0' + l.toLowerCase() : '1' + l);
+              DESK_ICONS().slice().sort((a, b) => key(a.label).localeCompare(key(b.label), 'zh')).forEach((ic, i) => {
+                pos[ic.label] = { x: PAD_X + Math.floor(i / COLS_ROWS) * GRID_X, y: PAD_Y + (i % COLS_ROWS) * GRID_Y };
+              });
+              saveSave(); renderIcons();
+            } },
+          { label: '自动排列', tick: auto, fn: () => { S.flags.autoArrange = true; saveSave(); layoutIconsAuto(); } },
+          { label: '对齐到网格', tick: true, fn: () => notify('图标已经对齐到网格。') }
+        ]);
+      } },
+    { label: '刷新', fn: () => { renderIcons(); notify('桌面已刷新。'); } },
+    { sp: true },
+    { label: '新建', fn: () => {
+        showCtx(x, y, [
+          { label: '文件夹', dis: true },
+          { label: '文本文档', fn: () => openNotepad('新建文本文档.txt', '') },
+          { label: '快捷方式', dis: true }
+        ]);
+      } },
+    { sp: true },
+    { label: '属性', fn: () => openDisplayProps() }
+  ]);
+}
+function showCtx(x, y, items){
+  const box = document.getElementById('ctxmenu');
+  box.className = 'ctx';
+  box.innerHTML = '';
+  items.forEach(it => {
+    if (it.sp){ box.appendChild(E('div', 'sp')); return; }
+    const d = E('div', 'ci' + (it.dis ? ' dis' : ''));
+    d.innerHTML = (it.tick ? '<span class="tick">✓</span>' : (it.bold ? '<span class="tick">▸</span>' : '')) + esc(it.label);
+    if (it.bold && !it.dis) d.style.fontWeight = 'bold';
+    if (!it.dis) d.onclick = ev => { ev.stopPropagation(); hideCtx(); if (it.fn) it.fn(); };
+    box.appendChild(d);
+  });
+  box.style.display = 'block';
+  const s = currentScale(), r = stage.getBoundingClientRect();
+  let l = (x - r.left) / s, t = (y - r.top) / s;
+  const bw = box.offsetWidth, bh = box.offsetHeight;
+  if (l + bw > STAGE_W - 4) l = STAGE_W - bw - 4;
+  if (t + bh > STAGE_H - 38) t = STAGE_H - 38 - bh;
+  box.style.left = Math.max(0, l) + 'px'; box.style.top = Math.max(0, t) + 'px';
+}
+function hideCtx(){
+  const b = document.getElementById('ctxmenu');
+  if (!b) return;
+  b.className = ''; b.style.display = 'none'; b.innerHTML = '';
+}
+function hideStart(){ document.getElementById('startmenu').classList.remove('on'); }
+
+function startDesktop(){
+  showScreen('desktop');
+  drawWallpaper();
+  renderIcons();
+  buildStartMenu();
+  startClock();
+  if (!S.flags.deskInit){ S.flags.deskInit = true; initDesktopSurface(); }
+  if (!S.flags.welcome){
+    S.flags.welcome = true; saveSave();
+    setTimeout(() => openFile('C:/网络中心/系统说明.txt'), 400);
+  }
+}
+function startClock(){
+  const el = document.getElementById('clock');
+  let t = 7;
+  const pad = n => String(n).padStart(2, '0');
+  el.textContent = '23:41';
+  setInterval(() => { t = (t + 1) % 60; el.textContent = '23:41'; }, 1000);
+  el.onclick = () => openClockProps();
+  const vol = document.getElementById('trayVol');
+  if (vol) vol.onclick = () => openVolume();
+  const net = document.getElementById('trayNet');
+  if (net){ net.onclick = () => notify('本地连接：已连接  速度 100.0 Mbps\n发送：1,204 字节  接收：3,772 字节'); }
+}
+function refreshProgress(){
+  const n = Object.keys(S.gates).filter(k => S.gates[k] && S.gates[k] !== false).length;
+  const el = document.getElementById('smProg');
+  if (el) el.textContent = '档案 ' + n + '/7';
+}
+function smItem(icon, label, fn, sub){
+  const d = E('div', 'it', '<span class="ic">' + iconSvg(icon) + '</span><span' + (sub ? ' style="color:#8a7a5a;font-size:11px"' : '') + '>' + esc(label) + '</span>');
+  d.onclick = () => { hideStart(); fn(); };
+  return d;
+}
+function buildStartMenu(){
+  const left = document.getElementById('smLeft'), right = document.getElementById('smRight');
+  left.innerHTML = ''; right.innerHTML = '';
+  left.appendChild(E('div', 'ttl', '程 序'));
+  left.appendChild(smItem('ie', 'Internet Explorer', () => openBrowser()));
+  left.appendChild(smItem('net', '青榆校园网', () => openBrowser('http://www.qy-campus.net/')));
+  left.appendChild(smItem('mail', '邮件客户端', () => openMail()));
+  left.appendChild(smItem('txt', '记事本', () => openNotepad()));
+  left.appendChild(smItem('cmd', '命令提示符', () => openCmd()));
+  left.appendChild(smItem('tool', '密码学工具箱', () => openToolbox()));
+  left.appendChild(smItem('book', '调查笔记', () => openClues()));
+  left.appendChild(smItem('player', '媒体播放器', () => openPlayer()));
+  left.appendChild(smItem('net', '帮助和支持', () => openHelp()));
+
+  right.appendChild(E('div', 'ttl', '我 的 电 脑'));
+  right.appendChild(smItem('folder', '我的文档', () => openFolder('C:/我的文档/')));
+  right.appendChild(smItem('pc', '我的电脑', () => openFolder(ROOT_PATH)));
+  right.appendChild(smItem('img', '我的图片', () => openFolder('C:/我的文档/图片/')));
+  right.appendChild(E('div', 'sp', ''));
+  right.appendChild(E('div', 'ttl', '系 统'));
+  right.appendChild(smItem('tool', '控制面板', () => openControlPanel()));
+  right.appendChild(smItem('book', '搜索', () => openSearch()));
+  right.appendChild(smItem('cmd', '运行...', () => openRun()));
+  right.appendChild(E('div', 'sp', ''));
+  right.appendChild(smItem('txt', '关于本机', () => msg('关于', '青榆中学网络中心 · 终端 QY-PC-07\n系统：Windows 2000 Professional\n上岗证号：QY-NET-03\n维护：周建国\n\n"别关机。"', {x:300,y:200})));
+
+  document.getElementById('startbtn').onclick = e => {
+    e.stopPropagation();
+    const m = document.getElementById('startmenu');
+    const on = m.classList.toggle('on');
+    document.getElementById('startbtn').classList.toggle('on', on);
+    hideCtx();
+  };
+  if (!S.flags.smBound){
+    S.flags.smBound = true;
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#startmenu') && !e.target.closest('#startbtn')) hideStart();
+      else if (!e.target.closest('#ctxmenu')) { /* 菜单内部点击自行关闭 */ }
+      if (!e.target.closest('#ctxmenu')) hideCtx();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape'){ hideStart(); hideCtx(); } });
+  }
+  document.getElementById('smOff').onclick = () => { hideStart(); shutdownDialog(); };
+  document.getElementById('smLogoff').onclick = () => {
+    hideStart();
+    const rec = openWin({ title:'注销 Windows', dlg:true, w:380, x:440, y:270, body:
+      '<div style="font:13px/1.9 \'宋体\';margin-bottom:14px">确实要注销吗？</div>' +
+      '<div style="text-align:right"><button class="xpbtn" id="lgY">注销</button><button class="xpbtn" id="lgN">取消</button></div>' });
+    rec.el.style.height = 'auto';
+    $('#lgN', rec.bd).onclick = () => closeWin(rec.id);
+    $('#lgY', rec.bd).onclick = () => { closeWin(rec.id); lockStation(); };
+  };
+}
+function lockStation(){
+  closeAllWins();
+  document.getElementById('lgPass').value = '';
+  document.getElementById('lgErr').textContent = '';
+  showScreen('login');
+}
+function closeAllWins(){
+  Object.keys(WINS).forEach(id => closeWin(id));
+  document.getElementById('tasks').innerHTML = '';
+}
+
+/* ===================== 关机 / 运行 / 属性 ===================== */
+function shutdownDialog(){
+  const box = E('div', null, '');
+  box.style.cssText = 'position:absolute;inset:0;background:rgba(0,0,0,.42);z-index:9700;display:flex;align-items:center;justify-content:center';
+  const dlg = E('div', null, '');
+  dlg.style.cssText = 'width:420px;background:#ece9d8;border:1px solid #0831d9;box-shadow:4px 4px 14px rgba(0,0,0,.6)';
+  dlg.innerHTML = '<div style="height:27px;background:linear-gradient(180deg,#0058e6,#3f9cff 55%,#0050c8);color:#fff;font:bold 12px Tahoma;display:flex;align-items:center;padding:0 8px">关闭计算机</div>' +
+    '<div style="padding:18px 20px;font:13px/1.9 \'宋体\'">您希望计算机做什么？</div>' +
+    '<div style="display:flex;justify-content:center;gap:26px;padding:0 20px 18px">' +
+      '<div data-act="standby" style="text-align:center;cursor:pointer;padding:6px 10px"><div style="font-size:26px">☾</div><div style="font:12px \'宋体\';margin-top:4px">待机</div></div>' +
+      '<div data-act="off" style="text-align:center;cursor:pointer;padding:6px 10px"><div style="font-size:26px">⏻</div><div style="font:12px \'宋体\';margin-top:4px">关闭</div></div>' +
+      '<div data-act="restart" style="text-align:center;cursor:pointer;padding:6px 10px"><div style="font-size:26px">↻</div><div style="font:12px \'宋体\';margin-top:4px">重新启动</div></div>' +
+    '</div>' +
+    '<div style="text-align:right;padding:0 16px 14px"><button class="xpbtn" data-act="cancel">取消</button></div>';
+  box.appendChild(dlg);
+  document.getElementById('desktop').appendChild(box);
+  dlg.querySelectorAll('[data-act]').forEach(el => {
+    el.onclick = () => {
+      const a = el.dataset.act;
+      box.remove();
+      if (a === 'cancel') return;
+      if (a === 'standby'){ notify('系统不支持待机：电源管理驱动未加载。'); return; }
+      runShutdown(a === 'restart');
+    };
+  });
+}
+function runShutdown(restart){
+  hideStart();
+  showScreen('shutdown');
+  const mid = document.getElementById('sdMid');
+  if (restart){
+    mid.innerHTML = '<div class="big">正在重新启动...</div><div class="pw"><i id="sdBar"></i></div><div class="sm">QY-PC-07 · 请勿切断电源</div>';
+  } else {
+    mid.innerHTML = '<div class="big">正在关机...</div><div class="pw"><i id="sdBar"></i></div><div class="sm">正在保存设置 · 请不要关闭计算机</div>';
+  }
+  const bar = document.getElementById('sdBar');
+  let p = 0;
+  const iv = setInterval(() => {
+    p += 4 + Math.random() * 7;
+    if (p >= 100){
+      p = 100; clearInterval(iv);
+      setTimeout(() => {
+        mid.innerHTML = '<div class="big" style="font-size:16px;letter-spacing:1px">现在可以安全地关闭计算机了。</div>' +
+          '<div class="sm" style="margin-top:10px">— 但她没有关。 —</div>' +
+          '<div class="sm" style="margin-top:26px;cursor:pointer" id="sdBack">[ 按任意键继续 ]</div>';
+        const back = () => { document.removeEventListener('keydown', back); showScreen('boot'); runBoot(); };
+        setTimeout(() => { document.addEventListener('keydown', back); }, 600);
+        document.getElementById('sdBack').onclick = back;
+      }, 700);
+    }
+    bar.style.width = p + '%';
+  }, 220);
+  if (restart) setTimeout(() => {
+    if (!document.getElementById('shutdown').classList.contains('on')) return;
+    setTimeout(() => { showScreen('boot'); runBoot(); }, 2600);
+  }, 100);
+}
+function openRun(){
+  const rec = openWin({ title:'运行', dlg:true, w:420, x:400, y:300, body:
+    '<div style="display:flex;gap:10px;align-items:flex-start;font:12px \'宋体\'">' +
+      '<div style="font-size:28px;line-height:1">🖥</div>' +
+      '<div style="flex:1">请输入程序、文件夹、文档或 Internet 资源的名称，Windows 将为您打开它。<div style="height:8px"></div>' +
+      '<div>打开：</div><input id="runIn" style="width:100%;height:22px;border:1px solid #7f9db9;font:12px Consolas;padding:0 5px" autocomplete="off"></div>' +
+    '</div>' +
+    '<div style="text-align:right;margin-top:14px"><button class="xpbtn" id="runOk">确定</button><button class="xpbtn" id="runNo">取消</button><button class="xpbtn" id="runBr">浏览...</button></div>' });
+  rec.el.style.height = 'auto';
+  const inp = $('#runIn', rec.bd);
+  setTimeout(() => inp.focus(), 30);
+  const go = () => {
+    const v = inp.value.trim(); if (!v) return;
+    const k = v.toLowerCase().replace(/\.exe$/, '');
+    const map = {
+      notepad: () => openNotepad(), calc: () => openCalc(), cmd: () => openCmd(),
+      explorer: () => openFolder(ROOT_PATH), iexplore: () => openBrowser(),
+      control: () => openControlPanel(), msimn: () => openMail(),
+      'c:': () => openFolder('C:/'), 'd:': () => openFolder('D:/')
+    };
+    closeWin(rec.id);
+    if (map[k]) map[k]();
+    else if (v.indexOf('http') === 0) openBrowser(v);
+    else if (/\.exe$/i.test(v)) msg('运行', 'Windows 找不到文件 "' + v + '"。请确定文件名是否正确后，再试一次。', { x: 360, y: 220 });
+    else msg('运行', 'Windows 找不到 "' + v + '"。请检查拼写并重试。', { x: 360, y: 220 });
+  };
+  $('#runOk', rec.bd).onclick = go;
+  $('#runNo', rec.bd).onclick = () => closeWin(rec.id);
+  $('#runBr', rec.bd).onclick = () => { closeWin(rec.id); openFolder('C:/'); };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+}
+function openClockProps(){
+  const rec = openWin({ title:'日期和时间 属性', dlg:true, w:400, x:400, y:200, body:
+    '<div style="font:12px \'宋体\'">' +
+      '<div style="background:#fff;border:1px solid #7f9db9;padding:10px;margin-bottom:12px">' +
+        '<div style="font-family:Consolas;font-size:22px">23:47:13</div>' +
+        '<div style="color:#555;margin-top:4px">2003 年 11 月 7 日  星期五</div>' +
+      '</div>' +
+      '<div style="color:#b00000">时间服务不可用：无法与 time.qy-campus.net 同步。<br>系统时钟由硬件维持，不会自动前进。</div>' +
+      '<div style="height:10px"></div>' +
+      '<label style="display:block;margin-bottom:4px">时区：<b>(GMT+08:00) 北京，重庆，香港特别行政区</b></label>' +
+    '</div>' +
+    '<div style="text-align:right;margin-top:12px"><button class="xpbtn" id="ckOk">确定</button></div>' });
+  rec.el.style.height = 'auto';
+  $('#ckOk', rec.bd).onclick = () => closeWin(rec.id);
+}
+function openVolume(){
+  const rec = openWin({ title:'音量', dlg:true, w:280, x:960, y:620, body:
+    '<div style="font:12px \'宋体\'">' +
+      '<div style="display:flex;align-items:center;gap:10px"><span>音量：</span>' +
+      '<input type="range" min="0" max="100" value="86" style="flex:1" id="volR"><span id="volV" style="width:30px;text-align:right">86</span></div>' +
+      '<div style="margin-top:10px;color:#555">设备：SoundMAX Integrated Digital Audio</div>' +
+      '<div style="margin-top:4px;color:#8a6a12">本机声卡驱动异常，可能只有电流声。</div>' +
+    '</div>' +
+    '<div style="text-align:right;margin-top:12px"><button class="xpbtn" id="volOk">确定</button></div>' });
+  rec.el.style.height = 'auto';
+  $('#volR', rec.bd).oninput = e => { $('#volV', rec.bd).textContent = e.target.value; };
+  $('#volOk', rec.bd).onclick = () => closeWin(rec.id);
+}
+function openDisplayProps(){
+  const walls = [
+    { id:1, name:'青榆中学 · 夜' },
+    { id:2, name:'蓝天白云（经典）' },
+    { id:3, name:'纯色 · 经典蓝' }
+  ];
+  const cur = S.wall || 1;
+  const rec = openWin({ title:'显示 属性', w:470, h:430, x:330, y:120, body:
+    '<div style="background:#ece9d8;height:100%;display:flex;flex-direction:column">' +
+      '<div style="display:flex;gap:4px;padding:8px 8px 0;border-bottom:1px solid #aca899">' +
+        '<span style="padding:2px 10px;font:12px \'宋体\'">主题</span>' +
+        '<span style="padding:2px 10px;font:12px \'宋体\';background:#fff;border:1px solid #aca899;border-bottom-color:#fff;position:relative;top:1px"><b>桌面</b></span>' +
+        '<span style="padding:2px 10px;font:12px \'宋体\'">屏幕保护程序</span>' +
+        '<span style="padding:2px 10px;font:12px \'宋体\'">外观</span>' +
+        '<span style="padding:2px 10px;font:12px \'宋体\'">设置</span>' +
+      '</div>' +
+      '<div style="display:flex;flex:1;gap:12px;padding:12px">' +
+        '<div style="width:150px"><div style="font:12px \'宋体\';margin-bottom:4px">背景：</div>' +
+          '<div id="wallList" style="height:210px;background:#fff;border:1px solid #7f9db9;overflow:auto"></div>' +
+        '</div>' +
+        '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start">' +
+          '<div style="width:210px;height:158px;border:1px solid #7f9db9;background:#000;position:relative;overflow:hidden" id="wallPrev"></div>' +
+          '<div style="font:11px \'宋体\';color:#555;margin-top:6px;text-align:center" id="wallName"></div>' +
+          '<div style="font:11px \'宋体\';color:#8a6a12;margin-top:14px;text-align:center;line-height:1.7">· 屏幕保护程序已被管理员禁用<br>· 桌面背景更改将在下次登录时生效</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="text-align:right;padding:10px 12px;border-top:1px solid #aca899"><button class="xpbtn" id="dpOk">确定</button><button class="xpbtn" id="dpCancel">取消</button><button class="xpbtn" id="dpApply">应用</button></div>' +
+    '</div>' });
+  rec.bd.style.padding = '0'; rec.bd.style.background = '#ece9d8';
+  const list = $('#wallList', rec.bd);
+  let pick = cur;
+  const prev = $('#wallPrev', rec.bd);
+  const paintPrev = id => {
+    prev.innerHTML = '';
+    const c = E('canvas'); c.width = 210; c.height = 158;
+    c.style.cssText = 'width:210px;height:158px;display:block';
+    prev.appendChild(c);
+    drawWallpaperInto(c.getContext('2d'), 210, 158, id);
+    $('#wallName', rec.bd).textContent = walls.find(w => w.id === id).name;
+    list.querySelectorAll('.wl').forEach(d => d.classList.toggle('sel', +d.dataset.id === id));
+  };
+  walls.forEach(w => {
+    const d = E('div', 'wl');
+    d.dataset.id = w.id;
+    d.style.cssText = 'display:flex;align-items:center;gap:8px;padding:4px 6px;font:12px \'宋体\';cursor:default';
+    d.innerHTML = '<span style="width:16px;height:12px;border:1px solid #555;display:inline-block;background:' +
+      (w.id === 1 ? '#16305a' : w.id === 2 ? '#3f7fd0' : '#3a6ea5') + '"></span>' + esc(w.name);
+    d.onclick = () => { pick = w.id; paintPrev(pick); };
+    list.appendChild(d);
+  });
+  paintPrev(pick);
+  $('#dpCancel', rec.bd).onclick = () => closeWin(rec.id);
+  $('#dpApply', rec.bd).onclick = () => { S.wall = pick; saveSave(); drawWallpaper(); notify('桌面背景已应用。'); };
+  $('#dpOk', rec.bd).onclick = () => { S.wall = pick; saveSave(); drawWallpaper(); closeWin(rec.id); };
+}
+function openControlPanel(){
+  const id = 'ctrl';
+  if (WINS[id]){ focusWin(id); return; }
+  const items = [
+    { icon:'tool', label:'显示', fn:()=>openDisplayProps() },
+    { icon:'pc', label:'系统', fn:()=>openSysProps() },
+    { icon:'net', label:'网络连接', fn:()=>notify('本地连接：已连接\nIP 地址：10.13.7.107  子网掩码：255.255.0.0') },
+    { icon:'folder', label:'添加/删除程序', fn:()=>msg('添加/删除程序', '已安装程序：\n· Windows 2000 Professional\n· Internet Explorer 5.5\n· WinRAR 2.9\n· QY-NET 监控客户端 1.6\n\n卸载需要管理员权限。', {x:340,y:200}) },
+    { icon:'book', label:'用户和密码', fn:()=>msg('用户和密码', '本机用户：\n· Administrator（当前）\n· qy-net（禁用）\n· student（受限，已锁定）', {x:340,y:200}) },
+    { icon:'txt', label:'字体', fn:()=>msg('字体', '已安装字体：宋体、黑体、楷体_GB2312、Tahoma、Terminal', {x:340,y:200}) }
+  ];
+  openWin({ id, title:'控制面板', w:600, h:400, x:200, y:140, body:
+    '<div style="display:flex;height:100%">' +
+      '<div style="width:150px;background:linear-gradient(180deg,#7ba7e0,#4a7fc1);color:#fff;font:12px \'宋体\';padding:8px">' +
+        '<div style="background:rgba(255,255,255,.9);color:#1a3a6a;padding:6px;margin-bottom:8px">控制面板</div>' +
+        '<div style="line-height:1.9;opacity:.95">切换到分类视图<br>Windows Update<br>帮助和支持</div>' +
+      '</div>' +
+      '<div id="cpGrid" style="flex:1"></div>' +
+    '</div>', mount(bd){ bd.style.padding = '0'; } });
+  const grid = E('div', 'filegrid');
+  grid.style.alignContent = 'flex-start';
+  items.forEach(it => {
+    const d = E('div', 'fitem');
+    d.innerHTML = '<div class="ic">' + iconSvg(it.icon) + '</div><span>' + esc(it.label) + '</span>';
+    d.ondblclick = it.fn;
+    d.onclick = () => { grid.querySelectorAll('.fitem').forEach(x => x.classList.remove('sel')); d.classList.add('sel'); };
+    grid.appendChild(d);
+  });
+  $('#cpGrid', WINS.ctrl.bd).appendChild(grid);
+}
+function openSysProps(){
+  msg('系统 属性', '系统：\n  Microsoft Windows 2000\n  Professional\n  版本 5.00.2195 Service Pack 2\n\n注册到：\n  青榆中学\n  网络中心\n  35261--OEM-0010847-44821\n\n计算机：\n  Intel Pentium III\n  733 MHz\n  256 MB 的内存\n\n计算机名：QY-PC-07\n工作组：QY-CAMPUS', { x: 380, y: 90, w: 420 });
+}
+function openSearch(){
+  const rec = openWin({ title:'搜索结果', w:560, h:320, x:260, y:160, body:
+    '<div style="display:flex;height:100%">' +
+      '<div style="width:170px;background:linear-gradient(180deg,#7ba7e0,#4a7fc1);padding:8px;color:#fff;font:12px \'宋体\'">搜索助手<br><span style="font-size:11px;opacity:.85">要找什么？</span></div>' +
+      '<div style="flex:1;padding:10px;font:12px \'宋体\'">' +
+        '<div>全部或部分文件名：</div><input id="seIn" style="width:96%;height:22px;border:1px solid #7f9db9;margin:6px 0" value="">' +
+        '<div style="color:#666">搜索范围：本机所有驱动器</div>' +
+        '<div style="margin-top:14px" id="seRes"></div>' +
+      '</div>' +
+    '</div>' });
+  rec.bd.style.padding = '0';
+  const inp = $('#seIn', rec.bd);
+  inp.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const q = inp.value.trim().toLowerCase();
+    const res = Object.keys(FS).filter(p => p.toLowerCase().indexOf(q) >= 0 && q);
+    $('#seRes', rec.bd).innerHTML = q
+      ? (res.length ? res.map(p => '<div style="padding:3px 0;color:#1a4a9a">📄 ' + esc(p) + '</div>').join('') : '<div style="color:#b00000">没有找到与 “‘' + esc(q) + '”' + ' 匹配的文件。</div>')
+      : '';
+  });
+  setTimeout(() => inp.focus(), 30);
+}function drawWallpaperInto(g, W, H, id){
+  id = id || 1;
+  if (id === 3){
+    g.fillStyle = '#3a6ea5'; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,.05)';
+    for (let y = 0; y < H; y += 8) g.fillRect(0, y, W, 1);
+    return;
+  }
+  if (id === 2){
+    const sky = g.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#1a5cb0'); sky.addColorStop(0.6, '#5b9be0'); sky.addColorStop(1, '#bcd9f2');
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    const cloud = (cx, cy, r) => {
+      g.fillStyle = 'rgba(255,255,255,.85)';
+      g.beginPath();
+      g.arc(cx, cy, r, 0, Math.PI * 2);
+      g.arc(cx + r * 0.9, cy + r * 0.15, r * 0.8, 0, Math.PI * 2);
+      g.arc(cx - r * 0.9, cy + r * 0.2, r * 0.7, 0, Math.PI * 2);
+      g.fill();
+    };
+    cloud(W * 0.22, H * 0.34, H * 0.08);
+    cloud(W * 0.66, H * 0.24, H * 0.06);
+    cloud(W * 0.86, H * 0.5, H * 0.05);
+    g.fillStyle = '#6a9a4a'; g.fillRect(0, H * 0.82, W, H * 0.18);
+    return;
+  }
+  // 1：夜里的学校（占位几何，正式绘制在 drawWallpaper 里按 1280 尺寸重画）
+  const sky = g.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#0a1730'); sky.addColorStop(0.55, '#16305a'); sky.addColorStop(1, '#0b1220');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#0f1e2e'; g.fillRect(W * 0.1, H * 0.38, W * 0.55, H * 0.45);
+  g.beginPath(); g.moveTo(W * 0.08, H * 0.38); g.lineTo(W * 0.37, H * 0.3); g.lineTo(W * 0.67, H * 0.38); g.closePath();
+  g.fillStyle = '#16283a'; g.fill();
+  g.fillStyle = 'rgba(240,206,130,.45)';
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) g.fillRect(W * 0.12 + i * W * 0.085, H * 0.42 + r * H * 0.12, W * 0.05, H * 0.07);
+  g.fillStyle = 'rgba(226,232,200,.85)';
+  g.beginPath(); g.arc(W * 0.82, H * 0.14, H * 0.035, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#05080d'; g.fillRect(0, H * 0.85, W, H * 0.15);
+}
+/* ===================== 虚拟文件系统 ===================== */
+const FS = {
+'C:/网络中心/系统说明.txt':{icon:'txt', body:`青榆中学 网络中心 · 终端交接单
+=====================================
+
+本机编号：QY-PC-07        机位：7 号
+用途：校园网管理终端（管理员权限）
+上次登录：2003-11-07 23:41:07
+系统版本：Windows 2000 Professional SP2
+
+【交接事项】
+1. C:\\网络中心 下的文件为值班资料，不得删除、复制或带出。
+2. D 盘 "备份2003.rar" 系教务处 2003-11-05 移交资料，密码请查阅值班日志。
+3. 本机时钟与上级时间服务器不同步，维修单 WX-0311 已提交，未处理。
+4. 机房 22:30 关闭。23:47 之后任何人不得停留在实验楼 B 区。
+5. 本机房只登记了 7 号一个机位。
+
+（2003-11-06 重装系统　操作人：周建国）`},
+
+'C:/网络中心/值班日志.txt':{icon:'txt', body:`网络中心 值班日志
+-------------------------------------------
+
+2003-11-03  晴   值班：周建国
+  B307 交换机 3 口断续，换了个模块，好了。
+  那屋里总有一股烧焦味，报修三次，没人管。
+
+2003-11-05  阴   值班：周建国
+  教务处送来一箱资料，拷进 D 盘，压了一个包。
+  密码我按老规矩设：主机名做 Base64，不写明文。
+
+        UVktTkVULTAz
+
+  主机名问机房墙上那张纸。
+
+2003-11-06  雨   值班：周建国
+  整理资料的时候翻到 98 年的东西，心里不舒服。
+  那七个孩子，那年学校说是"集体转学"。
+  转学的人，档案为什么还留在服务器里？
+
+2003-11-07  夜
+  （这一页被人撕掉了，只剩下毛边）`},
+
+'C:/网络中心/mail.dat':{icon:'txt', body:`邮件缓存文件 · 不要删除
+====================================
+
+发件人：netcenter@qy-campus.net
+主题：[转发] 论坛测试账号
+
+正文已丢失，仅存附件头：
+
+        cXkxOTk4
+
+（附注：Base64。账号名是 guest，密码就藏在这串里面。）`},
+
+'C:/网络中心/机房守则.txt':{icon:'txt', body:`实验楼 B 区 机房守则（1998 年制定）
+
+一、进入机房必须换鞋，禁止携带饮料。
+二、B307 为重地机房，非授权人员禁止入内。
+三、机房内不得拍照、录音、录像。
+四、夜间值班人员须在 23:45 前离开 B 区。
+五、如遇停电，请勿使用手电——走廊的应急灯会自己亮。
+六、本条不予解释。
+
+                    —— 青榆中学 教务处`},
+
+'C:/我的文档/便签.txt':{icon:'txt', body:`便签（贴在显示器边上，字迹潦草）
+
+老周：
+
+B307 那台机子今晚别关。
+里面跑着的东西不能停。
+
+要是夜里它自己重启了，别大惊小怪——是定时任务。
+重启之后要是有人用 admin 登录，你什么也别说，
+把 D 盘那个包留给"他"。
+
+                        —— 王`},
+
+'C:/我的文档/高考志愿.txt':{icon:'txt', body:`（一张空的志愿表，只填了第一行）
+
+姓名：林知远
+班级：高一(3)班
+报考意向：——
+
+（表格下半部分被水浸过，字迹全化开了）`},
+
+'C:/回收站/未发送的信.txt':{icon:'txt', body:`（草稿，未发送）
+
+收件人：市教育局 监察处
+主题：关于 2003 年 11 月 7 日实验楼事件的说明
+
+我是青榆中学网络中心的周建国。
+有些话我写了七次，删了七次。
+
+那天晚上 23 点 47 分，B 区的监控硬盘丢了四秒。
+四秒钟，足够烧掉一间机房，也足够让七个人的名字
+从学籍系统里消失。
+
+我手上有一份名单，第七个名字被人用黑框盖住了。
+我不敢查。因为查下去，第一个要交代的人是我——
+那套"留声机"，是我帮他们装进 B307 的。
+
+如果有一天我不在了，7 号机会自己打开这些文件。
+它比我诚实。
+
+                            周建国
+                            2003-11-07 04:12
+
+（此邮件从未发出。）`},
+
+'C:/回收站/门禁记录.csv':{icon:'txt', body:`实验楼B区 门禁刷卡记录（片段）
+卡号,姓名,时间,方向,门
+01,陈默,2003-11-07 21:02:11,进,B307
+02,苏晚,2003-11-07 21:02:47,进,B307
+03,郑一舟,2003-11-07 21:03:20,进,B307
+04,何清,2003-11-07 21:05:02,进,B307
+05,罗小雨,2003-11-07 21:06:33,进,B307
+06,郭彦,2003-11-07 21:07:15,进,B307
+07,████,2003-11-07 21:08:00,进,B307
+--,----,2003-11-07 23:47:12,?,B307
+--,----,2003-11-07 23:47:12,?,B307
+--,----,2003-11-07 23:47:12,?,B307
+（以下无记录。无一人刷卡离开。）`},
+
+'D:/备份2003.rar':{icon:'rar', rar:true},
+
+'D:/备份/名单.txt':{icon:'txt', need:'rar', body:`青榆中学 高一年级 住校生 夜间辅导名单
+（第一批 · 共 7 人 · 教务处 1998 年 10 月封存）
+
+编号   姓名     班级      备注
+01     陈默     高一(2)   （已归档）
+02     苏晚     高一(3)   （已归档）
+03     郑一舟   高一(1)   （已归档）
+04     何清     高一(4)   （已归档）
+05     罗小雨   高一(2)   （已归档）
+06     郭彦     高一(3)   （已归档）
+07     ████     高一(3)   （已归档）
+
+—— 本名单与设备编号一一对应。
+   第 07 号档案，对应终端 QY-PC-07。`},
+
+'D:/备份/值班表.txt':{icon:'txt', need:'rar', body:`2003 年 11 月 7 日 夜间值班安排
+
+22:00 - 23:30    周建国（网络中心）
+23:30 - 01:00    王立群（教务处）
+01:00 -          无人值班
+
+备注：
+1. B 区走廊监控硬盘近期频繁报错，已报修，配件未到。
+2. 当晚 23:30 王立群临时请假，未到岗。
+3. 23:30 之后，实验楼 B 区实际无人值守。`},
+
+'D:/备份/实验楼平面图.bmp':{icon:'img', img:'plan', need:'rar'},
+
+'D:/备份/学籍卡_07.bmp':{icon:'img', img:'idcard', need:'rar'},
+
+'D:/备份/错误日志.log':{icon:'txt', need:'rar', body:`[2003-11-07 23:47:12] SYS  : power event detected (B307)
+[2003-11-07 23:47:12] NODE7: fallback image mounted
+[2003-11-07 23:47:13] NODE7: user profile restored -> admin
+[2003-11-07 23:47:13] NODE7: memory replay scheduled
+[2003-11-07 23:47:14] NODE7: "最后一节课" will start on next login
+[2003-11-08 00:00:00] SYS  : 7 records archived
+[-----------] NODE7: waiting for guest
+
+（日志只有这些。它一直在等一个"客人"。）`}
+};
+
+/* ===================== 关卡（口令） ===================== */
+const GATES = {
+  login:    { ans:['1107'],                     label:'开机密码' },
+  rar:      { ans:['QY-NET-03','QYNET03'],       label:'备份压缩包' },
+  bbs:      { ans:['qy1998'],                    label:'校园论坛' },
+  mailrar:  { ans:['SERVERROOM','SERVER ROOM'],  label:'邮件附件' },
+  server:   { ans:['4471'],                      label:'服务器归档' },
+  evidence: { ans:['DARK07','DARK-07'],           label:'证据包' },
+  final:    { ans:['林知远','linzhiyuan','lin zhi yuan'], label:'最后一个名字' }
+};
+function normAns(v){ return String(v).trim().toLowerCase().replace(/\s+/g,''); }
+function checkGate(id, v){
+  const g = GATES[id]; if (!g) return false;
+  const n = normAns(v);
+  return g.ans.some(a => normAns(a) === n);
+}
+function markGate(id){
+  S.gates[id] = true; saveSave(); refreshProgress();
+  notify('口令正确。');
+}
+
+/* ===================== 线索 ===================== */
+const CLUE_DEF = {
+  log:    '值班日志 11-05：教务处资料已拷入 D 盘打包。密码未写明文，只留了一串：UVktTkVULTAz',
+  name7:  '名单 07 号：姓名栏被黑框盖住。备注：与设备编号一一对应。',
+  plan:   '平面图：B307 画了红叉。调高曝光后，图上另有一行铅笔小字：23:47。',
+  cctv:   '走廊监控 23:47 帧：B307 门边的墙上，红色数字 4471。',
+  bbskey: '论坛帖 t4：IMEBC LHWBS IYOQF。文件属性备注：key = 校名全拼。',
+  morse:  '校铃录音：规律的断续声，长短交替。',
+  hex:    'SERVER.LOG 十六进制右侧 ASCII 栏：LINZHIYUAN / ARCHIVED / 7 TIMES。',
+  idcard: '学籍卡：林知远，高一(3)班，照片位空白，盖"已归档"章。',
+  door:   '门禁记录：七人 21:02—21:08 刷卡进入 B307，无一人刷卡离开。',
+  letter: '未发出的信：周建国承认"留声机"是他帮研究所装进 B307 的。'
+};
+function addClue(id){
+  if (S.clues.indexOf(id) >= 0) return;
+  S.clues.push(id); saveSave();
+  notify('已记入调查笔记。');
+}
+
+/* ===================== 校园网页面 ===================== */
+const CAMPUS_NAV = '<div class="nav">' +
+  '<a data-go="http://www.qy-campus.net/">首页</a>　|　' +
+  '<a data-go="http://www.qy-campus.net/about/">学校概况</a>　|　' +
+  '<a data-go="http://www.qy-campus.net/news/">校园新闻</a>　|　' +
+  '<a data-go="http://www.qy-campus.net/jwc/">教务处</a>　|　' +
+  '<a data-go="http://www.qy-campus.net/net/">网络中心</a>　|　' +
+  '<a data-go="http://www.qy-campus.net/lib/">图书馆</a>　|　' +
+  '<a data-go="http://www.qy-campus.net/guestbook/">留言板</a>　|　' +
+  '<a data-go="http://bbs.qy-campus.net/">校园论坛</a></div>';
+function campusMissing(url){
+  return `<div class="bbs">
+  <div class="top" style="background:linear-gradient(180deg,#8a1c1c,#5a0f0f)">青 榆 中 学 · 校 园 网</div>
+  ${CAMPUS_NAV}
+  <div class="ct" style="line-height:2">
+    <h3 style="margin:0 0 10px">您所访问的页面不存在</h3>
+    <p>地址：<span style="font-family:Consolas,monospace;background:#f4f4f0;padding:1px 4px">${esc(url)}</span></p>
+    <p>该栏目可能已更名、迁移，或已停止更新。</p>
+    <p>本站自 <b>2003-11-08</b> 起停止维护，部分页面无法访问。</p>
+    <p style="color:#888;font-size:11px;margin-top:18px">如确需该页面，请联系网络中心（内线 8071）。</p>
+  </div>
+</div>`;
+}
+const PAGES = {
+'http://www.qy-campus.net/': () => `
+<div class="bbs">
+  <div class="top" style="background:linear-gradient(180deg,#8a1c1c,#5a0f0f);padding:10px 12px">
+    <div style="font-size:16px;letter-spacing:2px">青 榆 中 学 · 校 园 网</div>
+    <div style="font-size:10px;opacity:.85">WWW.QY-CAMPUS.NET　|　网络中心维护　1998-2003</div>
+  </div>
+  ${CAMPUS_NAV}
+  <div class="ct">
+    <div style="border:1px solid #c0392b;background:#fff8f8;padding:8px 10px;margin-bottom:12px">
+      <b style="color:#b03a2e">【公告】</b>关于 11 月 8 日起实验楼 B 区封闭检修的通知 ——
+      <a data-go="http://www.qy-campus.net/news/1107.htm">点击查看</a>
+    </div>
+    <div style="display:flex;gap:18px">
+      <div style="flex:1">
+        <div style="background:#e8eef8;padding:4px 8px;border:1px solid #b9c9e0;margin-bottom:6px"><b>校园新闻</b></div>
+        <ul style="margin:0;padding-left:18px;line-height:2">
+          <li>我校被评为市级"文明单位"（2003-10-28）</li>
+          <li>高二年级赴市一中交流学习（2003-10-30）</li>
+          <li>关于图书馆改造工程的说明（2003-11-02）</li>
+          <li style="color:#8a8a8a">关于高一年级七名同学集体转学的说明（本站已撤下）</li>
+        </ul>
+      </div>
+      <div style="width:230px">
+        <div style="background:#e8eef8;padding:4px 8px;border:1px solid #b9c9e0;margin-bottom:6px"><b>友情链接</b></div>
+        <div style="line-height:2;font-size:12px">
+          <a data-go="http://bbs.qy-campus.net/">› 青榆树洞（校内论坛）</a><br>
+          <a data-go="http://10.16.8.7/">› 内网 OA（需授权）</a><br>
+          <span style="color:#999">› 校长信箱（已停用）</span>
+        </div>
+        <div style="margin-top:14px;border:1px solid #ccc;padding:6px;text-align:center;background:#fbfbfb">
+          <div style="font-size:10px;color:#666">您是本站第</div>
+          <div style="font-family:Consolas;font-size:18px;letter-spacing:3px;color:#000">0007341</div>
+          <div style="font-size:10px;color:#666">位访客</div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:16px;border-top:1px dashed #ccc;padding-top:8px;font-size:11px;color:#777">
+      本站由 青榆中学网络中心 制作维护　建议使用 IE5.0 以上浏览器　800×600 分辨率浏览
+    </div>
+  </div>
+</div>`,
+
+'http://www.qy-campus.net/news/1107.htm': () => `
+<div class="bbs">
+  <div class="top">校内公告</div>
+  <div class="nav"><a data-go="http://www.qy-campus.net/">‹ 返回首页</a></div>
+  <div class="ct" style="line-height:2">
+    <h3 style="margin:0 0 8px;text-align:center">关于实验楼 B 区封闭检修的通知</h3>
+    <div style="text-align:center;color:#888;font-size:11px;margin-bottom:14px">发布：教务处　2003-11-08 07:20</div>
+    <p>因实验楼 B 区设备老化，即日起对 B301-B310 房间进行封闭检修，预计工期三个月。检修期间禁止任何人员进入，相关课程调整另行通知。</p>
+    <p>另：原高一年级七名同学因家庭原因集体转学，相关手续已办理完毕。请各班班主任做好学生思想工作，不传谣、不信谣。</p>
+    <p style="color:#999;font-size:11px;margin-top:24px">（本页由 王立群 审核发布）</p>
+  </div>
+</div>`,
+
+'http://bbs.qy-campus.net/': () => {
+  if (!S.gates.bbs){
+    return `
+<div class="bbs">
+  <div class="top" style="background:linear-gradient(180deg,#2b5ba8,#173f7d)">青榆树洞 · 校园论坛</div>
+  <div class="ct">
+    <div style="text-align:center;margin:10px 0 16px;color:#555">本论坛仅限校内用户访问，请先登录</div>
+    <table style="width:330px;margin:0 auto;border:none">
+      <tr><td style="border:none;width:70px;text-align:right;padding-right:8px">账号：</td>
+          <td style="border:none"><input id="bbsUser" value="guest" style="width:180px;height:22px;border:1px solid #7f9db9;padding:0 6px"></td></tr>
+      <tr><td style="border:none;text-align:right;padding-right:8px">密码：</td>
+          <td style="border:none"><input id="bbsPass" type="password" style="width:180px;height:22px;border:1px solid #7f9db9;padding:0 6px"></td></tr>
+      <tr><td style="border:none"></td><td style="border:none;padding-top:8px">
+        <button class="xpbtn" id="bbsLogin" style="height:24px">登录</button>
+        <span id="bbsMsg" style="color:#b00000;font-size:12px;margin-left:8px"></span></td></tr>
+    </table>
+    <div style="text-align:center;color:#888;font-size:11px;margin-top:18px">
+      本站仅保留 2003 年 11 月 8 日之前的帖子。
+    </div>
+  </div>
+</div>`;
+  }
+  return `
+<div class="bbs">
+  <div class="top" style="background:linear-gradient(180deg,#2b5ba8,#173f7d)">青榆树洞 · 校园论坛　<span style="font-weight:normal;font-size:11px">当前用户：guest</span></div>
+  <div class="nav">全部版面 › 校园杂谈　|　<a data-go="http://bbs.qy-campus.net/">刷新</a></div>
+  <div class="ct">
+    <table>
+      <tr><th style="width:52%">主题</th><th style="width:110px">作者</th><th style="width:120px">最后回复</th></tr>
+      <tr><td>【公告】关于实验楼 B 区维修的通知（勿回复）</td><td>教务处</td><td>11-08 07:31</td></tr>
+      <tr><td><a data-go="http://bbs.qy-campus.net/t4">我在 B307 捡到一个 U 盘……</a></td><td>匿名</td><td>11-07 00:02</td></tr>
+      <tr><td><span style="color:#999">有谁知道 11 月 7 日晚上实验楼为什么断电？</span></td><td>匿名</td><td><span style="color:#b03a2e">已删除</span></td></tr>
+      <tr><td><a data-go="http://bbs.qy-campus.net/t9">【求助】B307 的钥匙到底在谁手里</a></td><td>小 Q</td><td>11-05 18:40</td></tr>
+      <tr><td><a data-go="http://bbs.qy-campus.net/t12">那年"集体转学"的七个人，有人还记得吗</a></td><td>老学长</td><td>10-29 22:10</td></tr>
+    </table>
+    <div style="margin-top:10px;font-size:11px;color:#888">共 5 条主题　|　在线 1 人　|　论坛关闭时间：2003-11-08 08:00</div>
+  </div>
+</div>`;
+},
+
+'http://bbs.qy-campus.net/t4': () => `
+<div class="bbs">
+  <div class="top">青榆树洞 › 我在 B307 捡到一个 U 盘……</div>
+  <div class="nav"><a data-go="http://bbs.qy-campus.net/">‹ 返回列表</a></div>
+  <div class="ct" style="line-height:1.9">
+    <div style="font-size:11px;color:#888;margin-bottom:8px">楼主：匿名　发表于 2003-11-06 22:14</div>
+    <p>在 B307 最后一排机箱后面捡到一个 U 盘，里面只有一个 txt，就一行字母：</p>
+    <div style="font-family:Consolas,monospace;background:#f4f4f0;border:1px solid #ccc;padding:8px 12px;margin:6px 0 10px;letter-spacing:2px">IMEBC LHWBS IYOQF</div>
+    <p>文件属性里有一行备注：<b>key = 校名全拼</b>。</p>
+    <p>谁懂这个？看着像某种古典密码。</p>
+    <hr style="border:none;border-top:1px dashed #ccc;margin:14px 0">
+    <div style="color:#3a5a8a"><b>2 楼 · 机房钉子户：</b>维吉尼亚吧，用工具箱试试。</div>
+    <div style="color:#3a5a8a;margin-top:8px"><b>3 楼 · 匿名：</b>这不会是 B307 的门禁口令吧？别乱说。</div>
+    <div style="color:#b03a2e;margin-top:8px"><b>4 楼 · 版主：</b>本帖已锁定。请勿在论坛讨论实验楼相关事宜。<br>（本帖最后由 版主 于 2003-11-07 00:31 锁定）</div>
+  </div>
+</div>`,
+
+'http://bbs.qy-campus.net/t9': () => `
+<div class="bbs">
+  <div class="top">青榆树洞 › 【求助】B307 的钥匙到底在谁手里</div>
+  <div class="nav"><a data-go="http://bbs.qy-campus.net/">‹ 返回列表</a></div>
+  <div class="ct" style="line-height:1.9">
+    <div style="font-size:11px;color:#888;margin-bottom:8px">楼主：小 Q　发表于 2003-11-05 18:40</div>
+    <p>我们班周三的自习被安排到 B307，可是门是锁的，管理员说钥匙"在教务处"，教务处说"在门卫室"，
+    门卫说"从来没给过我们"。推来推去。</p>
+    <p>另外问一句：B307 里那排机器为什么一直通着电？灯是绿的，可从来没见过有人用。</p>
+    <div style="color:#3a5a8a;margin-top:10px"><b>1 楼 · 匿名：</b>别问了，那屋不是自习室。</div>
+    <div style="color:#3a5a8a;margin-top:8px"><b>2 楼 · 周（已注销）：</b>钥匙在我这。今晚 23:45 之前我会去一趟。</div>
+    <div style="color:#888;margin-top:12px;font-size:11px">（该主题已结帖）</div>
+  </div>
+</div>`,
+
+'http://bbs.qy-campus.net/t12': () => `
+<div class="bbs">
+  <div class="top">青榆树洞 › 那年"集体转学"的七个人，有人还记得吗</div>
+  <div class="nav"><a data-go="http://bbs.qy-campus.net/">‹ 返回列表</a></div>
+  <div class="ct" style="line-height:1.9">
+    <div style="font-size:11px;color:#888;margin-bottom:8px">楼主：老学长　发表于 2003-10-29 22:10</div>
+    <p>98 级高一，一夜之间七个人"转学"，连课桌都没搬走。班主任那学期老得特别快。</p>
+    <p>我记得其中有一个男生，坐在窗边，总穿一件洗得发白的蓝校服，名字好像是"林"什么。</p>
+    <p>有人有那年的班级合影吗？</p>
+    <div style="color:#3a5a8a;margin-top:10px"><b>1 楼 · 匿名：</b>照片都被收走了。别翻了。</div>
+    <div style="color:#3a5a8a;margin-top:8px"><b>2 楼 · 匿名：</b>第七个。别问第七个。</div>
+  </div>
+</div>`,
+
+'http://www.qy-campus.net/about/': () => `
+<div class="bbs">
+  <div class="top" style="background:linear-gradient(180deg,#8a1c1c,#5a0f0f)">青 榆 中 学 · 学 校 概 况</div>
+  ${CAMPUS_NAV}
+  <div class="ct" style="line-height:2">
+    <h3 style="margin:0 0 10px;text-align:center">青榆中学简介</h3>
+    <p>青榆中学始建于 1958 年，位于青榆路 17 号，占地 96 亩。现有教学班 36 个，教职工 148 人，在校学生 2100 余人。1996 年被评为市重点中学，2003 年获市级"文明单位"称号。</p>
+    <p>1998 年，学校与市教育科学研究所共建"教育信息化实验基地"，在实验楼 B 区建成机房，配备 Pentium 级计算机 60 台，是全市首批校园网示范校。</p>
+    <table style="margin-top:8px">
+      <tr><th style="width:110px">校　训</th><td>厚德 · 笃学 · 求实</td></tr>
+      <tr><th>建校时间</th><td>1958 年 9 月</td></tr>
+      <tr><th>地　址</th><td>青榆路 17 号（邮编 215400）</td></tr>
+      <tr><th>联系电话</th><td>总机 8070　教务处 8071　网络中心 8072</td></tr>
+      <tr><th>校　长</th><td>王立群</td></tr>
+    </table>
+    <p style="margin-top:14px;color:#999;font-size:11px">实验基地：实验楼 B 区三层 B301—B310（不对外开放，参观需教务处批准）</p>
+  </div>
+</div>`,
+
+'http://www.qy-campus.net/news/': () => `
+<div class="bbs">
+  <div class="top" style="background:linear-gradient(180deg,#8a1c1c,#5a0f0f)">青 榆 中 学 · 校 园 新 闻</div>
+  ${CAMPUS_NAV}
+  <div class="ct">
+    <table>
+      <tr><th style="width:96px">日期</th><th>标题</th><th style="width:90px">发布</th></tr>
+      <tr><td>2003-11-08</td><td><a data-go="http://www.qy-campus.net/news/1107.htm">关于实验楼 B 区封闭检修的通知</a></td><td>教务处</td></tr>
+      <tr><td>2003-11-02</td><td><a data-go="http://www.qy-campus.net/news/1102.htm">关于图书馆改造工程的说明</a></td><td>总务处</td></tr>
+      <tr><td>2003-10-30</td><td><a data-go="http://www.qy-campus.net/news/1030.htm">高二年级赴市一中交流学习</a></td><td>教务处</td></tr>
+      <tr><td>2003-10-28</td><td><a data-go="http://www.qy-campus.net/news/1028.htm">我校被评为市级"文明单位"</a></td><td>校办</td></tr>
+      <tr><td>2003-10-12</td><td><span style="color:#999">秋季运动会圆满结束（图片集）</span></td><td>体育组</td></tr>
+      <tr><td>1998-11-09</td><td><span style="color:#b03a2e">关于高一年级七名同学集体转学的说明</span>　<span style="color:#b03a2e;font-size:11px">（本站已撤下）</span></td><td>—</td></tr>
+    </table>
+    <div style="margin-top:12px;font-size:11px;color:#888">共 6 条　|　本栏目自 2003-11-08 起停止更新</div>
+  </div>
+</div>`,
+
+'http://www.qy-campus.net/news/1028.htm': () => `
+<div class="bbs">
+  <div class="top" style="background:linear-gradient(180deg,#8a1c1c,#5a0f0f)">校园新闻 › 文明单位</div>
+  ${CAMPUS_NAV}
+  <div class="ct" style="line-height:2">
+    <h3 style="margin:0 0 8px;text-align:center">我校被评为市级"文明单位"</h3>
+    <div style="text-align:center;color:#888;font-size:11px;margin-bottom:14px">发布：校办　2003-10-28</div>
+    <p>10 月 27 日，市文明委公布本年度市级"文明单位"名单，我校榜上有名。这是我校连续第三年获此称号。</p>
+    <p>评比材料中，"校园网络建设"与"未成年人思想道德建设"两项获得检查组肯定。校长王立群表示，学校将继续推进教育信息化，管好、用好每一间机房。</p>
+    <p style="color:#999;font-size:11px;margin-top:22px">（校办 供稿）</p>
+  </div>
+</div>`,
+
+'http://www.qy-campus.net/news/1030.htm': () => `
+<div class="bbs">
+  <div class="top" style="background:linear-gradient(180deg,#8a1c1c,#5a0f0f)">校园新闻 › 交流学习</div>
+  ${CAMPUS_NAV}
+  <div class="ct" style="line-height:2">
+    <h3 style="margin:0 0 8px;text-align:center">高二年级赴市一中交流学习</h3>
+    <div style="text-align:center;color:#888;font-size:11px;margin-bottom:14px">发布：教务处　2003-10-30</div>
+    <p>10 月 29 日，高二年级 120 名学生在年级组长带领下赴市一中开展为期一天的交流学习，参观了对方的实验楼与网络教室。</p>
+    <p>有学生问起我校的实验楼为何长期锁着三层，带队老师答复："设备检修，暂不开放。"</p>
+    <p style="color:#999;font-size:11px;margin-top:22px">（教务处 供稿　摄影：学生会）</p>
+  </div>
+</div>`,
+
+'http://www.qy-campus.net/news/1102.htm': () => `
+<div class="bbs">
+  <div class="top" style="background:linear-gradient(180deg,#8a1c1c,#5a0f0f)">校园新闻 › 图书馆改造</div>
+  ${CAMPUS_NAV}
+  <div class="ct" style="line-height:2">
+    <h3 style="margin:0 0 8px;text-align:center">关于图书馆改造工程的说明</h3>
+    <div style="text-align:center;color:#888;font-size:11px;margin-bottom:14px">发布：总务处　2003-11-02</div>
+    <p>图书馆改造工程自 10 月中旬开工，预计 12 月底完工。施工期间借阅服务移至教学楼一层临时书库。</p>
+    <p>施工中发现，旧馆地下书库与实验楼 B 区共用一条老旧电缆。施工队已按图纸改接，但 B 区机房仍会出现瞬时断电。</p>
+    <p>总务处已协调网络中心处理，<b>断电后机器会自动重启，请使用人员注意保存文档</b>。</p>
+    <p style="color:#999;font-size:11px;margin-top:22px">（总务处 供稿）</p>
+  </div>
+</div>`,
+
+'http://www.qy-campus.net/jwc/': () => `
+<div class="bbs">
+  <div class="top" style="background:linear-gradient(180deg,#8a1c1c,#5a0f0f)">青 榆 中 学 · 教 务 处</div>
+  ${CAMPUS_NAV}
+  <div class="ct" style="line-height:2">
+    <div style="background:#e8eef8;padding:4px 8px;border:1px solid #b9c9e0;margin-bottom:8px"><b>科室职责</b></div>
+    <p>负责学籍管理、课程安排、考试组织、转学与休复学手续办理。</p>
+    <table>
+      <tr><th style="width:130px">主　任</th><td>李国华</td></tr>
+      <tr><th>办公地点</th><td>行政楼 2 层 203</td></tr>
+      <tr><th>电　话</th><td>8071（内线）</td></tr>
+      <tr><th>办公时间</th><td>周一至周五 8:00—17:00</td></tr>
+    </table>
+    <div style="background:#e8eef8;padding:4px 8px;border:1px solid #b9c9e0;margin:14px 0 8px"><b>学籍档案封存清单（不对外）</b></div>
+    <p style="color:#555">1998 年 11 月，高一年级转学档案 7 份，编号 NODE01—NODE07，存放于教务处铁柜，钥匙由主任保管。</p>
+    <p style="color:#999;font-size:11px">备注：该批次档案"只读"，不得调阅、复制、外传。</p>
+  </div>
+</div>`,
+
+'http://www.qy-campus.net/net/': () => `
+<div class="bbs">
+  <div class="top" style="background:linear-gradient(180deg,#8a1c1c,#5a0f0f)">青 榆 中 学 · 网 络 中 心</div>
+  ${CAMPUS_NAV}
+  <div class="ct" style="line-height:2">
+    <div style="background:#e8eef8;padding:4px 8px;border:1px solid #b9c9e0;margin-bottom:8px"><b>值班安排</b></div>
+    <table>
+      <tr><th style="width:100px">周一 / 周四</th><td>周建国　内线 8072</td></tr>
+      <tr><th>周二 / 周五</th><td>陈志明　内线 8073</td></tr>
+      <tr><th>周三</th><td>（空缺）</td></tr>
+      <tr><th>周末</th><td>不安排值班，机房远程值守</td></tr>
+    </table>
+    <div style="background:#e8eef8;padding:4px 8px;border:1px solid #b9c9e0;margin:14px 0 8px"><b>常见问题</b></div>
+    <p><b>Q：机器为什么每晚 23:41 自动重启？</b><br>
+    A：与时间服务同步失败有关，正在报修。重启后请勿关闭电源，也不要拔网线。</p>
+    <p><b>Q：D 盘那个压缩包的密码是什么？</b><br>
+    A：按老规矩，主机名的 Base64。主机名贴在机房墙上。</p>
+    <p><b>Q：B307 可以进去吗？</b><br>
+    A：不可以。那里不是自习室。</p>
+    <p style="color:#999;font-size:11px;margin-top:14px">最近更新：2003-11-06 23:58　by 周建国</p>
+  </div>
+</div>`,
+
+'http://www.qy-campus.net/lib/': () => `
+<div class="bbs">
+  <div class="top" style="background:linear-gradient(180deg,#8a1c1c,#5a0f0f)">青 榆 中 学 · 图 书 馆</div>
+  ${CAMPUS_NAV}
+  <div class="ct" style="line-height:2">
+    <div style="background:#e8eef8;padding:4px 8px;border:1px solid #b9c9e0;margin-bottom:8px"><b>开放时间</b></div>
+    <table>
+      <tr><th style="width:120px">周一至周五</th><td>11:30—13:30　16:30—18:00</td></tr>
+      <tr><th>周六</th><td>9:00—11:00</td></tr>
+      <tr><th>周日</th><td>闭馆</td></tr>
+    </table>
+    <div style="background:#e8eef8;padding:4px 8px;border:1px solid #b9c9e0;margin:14px 0 8px"><b>馆藏与改造</b></div>
+    <p>现有藏书 8.6 万册，报刊 120 种。旧馆地下书库自 1998 年起封闭，藏书已迁至三楼。</p>
+    <p>改造期间请从教学楼一层临时书库借阅，<b>不要进入旧馆地下室</b>——那里与实验楼 B 区相通，门锁已锈死。</p>
+    <p style="color:#999;font-size:11px;margin-top:14px">图书馆 2003-10-20</p>
+  </div>
+</div>`,
+
+'http://www.qy-campus.net/guestbook/': () => `
+<div class="bbs">
+  <div class="top" style="background:linear-gradient(180deg,#8a1c1c,#5a0f0f)">青 榆 中 学 · 留 言 板</div>
+  ${CAMPUS_NAV}
+  <div class="ct" style="line-height:1.95">
+    <div style="font-size:11px;color:#888;margin-bottom:10px">共 6 条留言　|　版主：学生会宣传部　|　请勿发布与学习无关的内容</div>
+    <div style="border-bottom:1px dashed #ccc;padding:6px 0"><b>03 届 老张：</b>母校越来越好！（2003-09-01 10:12）</div>
+    <div style="border-bottom:1px dashed #ccc;padding:6px 0"><b>高一(3)班：</b>请问实验楼三层的机房什么时候对我们开放？（2003-09-18 15:40）<br><span style="color:#888;font-size:11px">版主回复：以教务处通知为准。</span></div>
+    <div style="border-bottom:1px dashed #ccc;padding:6px 0"><b>匿名：</b>晚上路过实验楼，三层的灯是亮的，可那里明明锁着。（2003-10-21 23:52）</div>
+    <div style="border-bottom:1px dashed #ccc;padding:6px 0"><b>小 Q：</b>B307 的机器一直在响，像有人在里面打字。（2003-11-05 19:03）</div>
+    <div style="border-bottom:1px dashed #ccc;padding:6px 0"><b>匿名：</b>别去看。看了就轮到你。（2003-11-06 00:07）</div>
+    <div style="padding:6px 0;color:#7a1010"><b>匿名：</b>别关机。23:41 之前别关机。（2003-11-07 23:47）</div>
+    <div style="margin-top:14px;color:#aaa;font-size:11px">留言板已于 2003-11-08 00:00 关闭。</div>
+  </div>
+</div>`,
+
+'http://10.16.8.7/': () => `
+<div class="ie-load" style="flex-direction:column;line-height:2">
+  <div style="font-size:14px;color:#333">无法显示网页</div>
+  <div style="font-size:12px;color:#666;margin-top:8px">内网 OA 仅允许授权终端访问。<br>当前终端 QY-PC-07 权限：<b>未归档</b></div>
+</div>`
+};
+
+/* ===================== 邮件 ===================== */
+const MAILS = [
+{ id:'m1', from:'教务处', subj:'关于 11 月 8 日起全校停课检修的通知', date:'2003-11-08 07:20', key:'txt', body:`各部门、各班主任：
+
+因实验楼 B 区设备检修，11 月 8 日起全校停课三天。学生一律不得进入 B 区。
+
+原高一(3)班七名同学已办理转学手续，其学籍档案由教务处统一保管，
+任何人不得调阅、复制、外传。
+
+请各班主任做好解释工作。不传谣，不信谣。
+
+教务处
+2003-11-08`},
+
+{ id:'m2', from:'周建国 <zhou@qy-campus.net>', subj:'交接：给下一个值班的人', date:'2003-11-06 23:52', key:'txt', body:`新人：
+
+如果你看到这封信，说明我已经不在了，或者不敢在了。
+
+三件事：
+1. C 盘 网络中心 下有我的值班日志，D 盘那个包是教务处移交的资料。
+2. 论坛的测试账号在 mail.dat 里。
+3. 别去 B307。真的。
+
+还有一件事：那台机器（7 号）每晚 23:41 会自己重启一次，
+重启后桌面上会多出东西。你别管，也别删。
+
+                            周`},
+
+{ id:'m3', from:'王立群 <wang@qy-campus.net>', subj:'（无主题）', date:'2003-11-07 23:33', key:'rar', rarPass:'SERVERROOM', body:`附件已加密。密码你知道。
+
+附件里是操作说明，看完删掉。
+
+—— 王`},
+
+{ id:'m4', from:'匿名', subj:'别查了', date:'2003-11-07 23:46', key:'txt', body:`你已经登录了 7 次。
+
+每一次你都以为自己是新来的。
+
+每一次你都会走到同一个房间，按下同一个开关。
+
+停下来，对你好。`}
+];
+
+/* ===================== 资源管理器 ===================== */
+const ROOT_PATH = '::computer::';
+function fileSizeOf(e){
+  const n = (e && e.body ? e.body.length : 0) * 2;
+  if (n < 1024) return n + ' 字节';
+  return (n / 1024).toFixed(1) + ' KB';
+}
+function listDir(path){
+  if (path === ROOT_PATH){
+    return [
+      { name:'3.5 软盘 (A:)', dir:true, icon:'pc', path:'A:/', dis:true, size:'—' },
+      { name:'本地磁盘 (C:)', dir:true, icon:'pc', path:'C:/', size:'1.42 GB' },
+      { name:'本地磁盘 (D:)', dir:true, icon:'pc', path:'D:/', size:'3.11 GB' },
+      { name:'光盘 (E:)', dir:true, icon:'pc', path:'E:/', dis:true, size:'—' },
+      { name:'我的文档', dir:true, icon:'folder', path:'C:/我的文档/', size:'—' }
+    ];
+  }
+  const seen = {};
+  Object.keys(FS).forEach(k => {
+    const e = FS[k];
+    if (e.need && !S.flags[e.need]) return;
+    if (!k.startsWith(path)) return;
+    const rest = k.slice(path.length);
+    if (!rest) return;
+    const seg = rest.split('/');
+    if (seg.length === 1) seen[seg[0]] = { name:seg[0], file:k, icon:e.icon, dir:false, size:fileSizeOf(e) };
+    else seen[seg[0] + '/'] = { name:seg[0], dir:true, icon:'folder', path:path + seg[0] + '/', size:'—' };
+  });
+  if (!S.flags.rar && path === 'D:/') delete seen['备份/'];
+  return Object.values(seen).sort((a,b) => (a.dir === b.dir) ? a.name.localeCompare(b.name) : (a.dir ? -1 : 1));
+}
+function openFolder(path, startOpts){
+  startOpts = startOpts || {};
+  const id = 'folder:' + path;
+  if (WINS[id] && !startOpts.fresh){ focusWin(id); return WINS[id]; }
+  const rec = openWin({ id, title:'', w:660, h:430, x: startOpts.x, y: startOpts.y,
+    body:`<div style="display:flex;flex-direction:column;height:100%;background:#ece9d8">
+      <div class="xpbar">
+        <button class="tb2" data-nav="back" title="后退">◀ 后退</button>
+        <button class="tb2" data-nav="fwd" title="前进">▶</button>
+        <button class="tb2" data-nav="up" title="向上">↑</button>
+        <span style="width:6px"></span>
+        <span style="font-size:11px">地址</span>
+        <input class="xpaddr" data-addr autocomplete="off">
+        <button class="tb2" data-nav="go" title="转到">转到</button>
+        <button class="tb2" data-nav="search" title="搜索">搜索</button>
+      </div>
+      <div class="xpbar" style="border-bottom:1px solid #7f9db9;padding:2px 5px">
+        <span style="font-size:11px;color:#333;margin-right:4px">查看</span>
+        <button class="tb2" data-view="icon" title="图标">▦ 图标</button>
+        <button class="tb2" data-view="list" title="列表">☰ 列表</button>
+        <span style="margin-left:auto;font-size:11px;color:#666" data-info></span>
+      </div>
+      <div data-body style="flex:1;overflow:auto;background:#fff"></div>
+      <div style="height:21px;border-top:1px solid #aca899;background:#ece9d8;font-size:11px;padding:3px 8px;color:#333;display:flex" data-stat>
+        <span data-count></span><span style="margin-left:auto" data-free>我的电脑</span>
+      </div>
+    </div>`,
+    mount(bd, r){
+      bd.style.padding = '0'; bd.style.background = '#ece9d8';
+      r.hist = startOpts.hist || [path];
+      r.hi = r.hist.length - 1;
+      r.view = S.folderView || 'icon';
+      const titleOf = p => p === ROOT_PATH ? '我的电脑' : p.replace(/\//g, '\\');
+      const addr = $('[data-addr]', bd), bodyEl = $('[data-body]', bd);
+      const bBack = $('[data-nav="back"]', bd), bFwd = $('[data-nav="fwd"]', bd), bUp = $('[data-nav="up"]', bd);
+
+      function nav(p, push){
+        if (push !== false){ r.hist = r.hist.slice(0, r.hi + 1); r.hist.push(p); r.hi = r.hist.length - 1; }
+        render(p);
+      }
+      function render(p){
+        r.path = p;
+        r.el.querySelector('.tb .ti').textContent = titleOf(p);
+        if (r.task) r.task.querySelector('span').textContent = titleOf(p);
+        addr.value = p === ROOT_PATH ? '我的电脑' : p.replace(/\//g, '\\');
+        bBack.disabled = r.hi <= 0;
+        bFwd.disabled = r.hi >= r.hist.length - 1;
+        bUp.disabled = p === ROOT_PATH;
+        const items = listDir(p);
+        $('[data-count]', bd).textContent = '对象：' + items.length + ' 个';
+        $('[data-free]', bd).textContent = p === ROOT_PATH ? '我的电脑' : '可用空间 2.11 GB';
+        $('[data-info]', bd).textContent = r.view === 'list' ? '列表' : '图标';
+        bodyEl.innerHTML = '';
+        if (!items.length){
+          bodyEl.innerHTML = '<div style="color:#888;padding:14px;font:12px 宋体">这个文件夹是空的。</div>';
+          return;
+        }
+        if (r.view === 'list'){
+          const list = E('div', 'filelist');
+          items.forEach(it => {
+            const row = E('div', 'frow');
+            row.innerHTML = '<span class="ic">' + iconSvg(it.icon) + '</span><span>' + esc(it.name) + '</span><span class="sz">' + esc(it.size || '') + '</span>';
+            row.onclick = () => { list.querySelectorAll('.frow').forEach(x => x.classList.remove('sel')); row.classList.add('sel'); };
+            row.ondblclick = () => it.dis ? notify('A:\\ 中没有磁盘。') : (it.dir ? nav(it.path) : openFile(it.file));
+            row.oncontextmenu = ev => { ev.preventDefault(); showCtx(ev.clientX, ev.clientY, [
+              { label:'打开', bold:true, fn:() => it.dis ? notify('A:\\ 中没有磁盘。') : (it.dir ? nav(it.path) : openFile(it.file)) },
+              { sp:true },
+              { label:'属性', fn:() => itemProps(it) }
+            ]); };
+            list.appendChild(row);
+          });
+          bodyEl.appendChild(list);
+        } else {
+          const grid = E('div', 'filegrid');
+          items.forEach(it => {
+            const d = E('div', 'fitem');
+            d.innerHTML = '<div class="ic">' + iconSvg(it.icon) + '</div><span>' + esc(it.name) + '</span>';
+            d.onclick = () => { grid.querySelectorAll('.fitem').forEach(x => x.classList.remove('sel')); d.classList.add('sel'); };
+            d.ondblclick = () => it.dis ? notify('A:\\ 中没有磁盘。') : (it.dir ? nav(it.path) : openFile(it.file));
+            d.oncontextmenu = ev => { ev.preventDefault(); grid.querySelectorAll('.fitem').forEach(x => x.classList.remove('sel')); d.classList.add('sel');
+              showCtx(ev.clientX, ev.clientY, [
+                { label:'打开', bold:true, fn:() => it.dis ? notify('A:\\ 中没有磁盘。') : (it.dir ? nav(it.path) : openFile(it.file)) },
+                { sp:true },
+                { label:'属性', fn:() => itemProps(it) }
+              ]); };
+            grid.appendChild(d);
+          });
+          bodyEl.appendChild(grid);
+        }
+      }
+      function itemProps(it){
+        msg(it.name + ' 属性', '名称：' + it.name + '\n类型：' + (it.dir ? '文件夹' : '文件') +
+          '\n位置：' + (it.dir ? (it.path || '').replace(/\//g,'\\') : (it.file || '').replace(/\//g,'\\')) +
+          '\n大小：' + (it.size || '—') + '\n修改时间：2003-11-07 23:47\n\n（属性为只读）', { x: 380, y: 180 });
+      }
+      $('[data-nav="back"]', bd).onclick = () => { if (r.hi > 0){ r.hi--; render(r.hist[r.hi]); } };
+      $('[data-nav="fwd"]', bd).onclick = () => { if (r.hi < r.hist.length - 1){ r.hi++; render(r.hist[r.hi]); } };
+      $('[data-nav="up"]', bd).onclick = () => {
+        if (r.path === ROOT_PATH) return;
+        const clean = r.path.replace(/\/$/, '');
+        const idx = clean.lastIndexOf('/');
+        nav(idx <= 2 ? ROOT_PATH : clean.slice(0, idx + 1));
+      };
+      $('[data-nav="go"]', bd).onclick = () => {
+        const v = addr.value.trim();
+        if (!v) return;
+        if (v === '我的电脑') return nav(ROOT_PATH);
+        let p = v.replace(/\\/g, '/');
+        if (/^[a-zA-Z]:$/.test(p)) p += '/';
+        if (!/\/$/.test(p) && !FS[p]) {
+          if (FS[p + '/'] || Object.keys(FS).some(k => k.indexOf(p + '/') === 0)) p += '/';
+        }
+        if (p === ROOT_PATH || listDir(p).length || p === 'C:/' || p === 'D:/') nav(p);
+        else msg('打开', 'Windows 找不到 "' + v + '"。请检查拼写并重试。', { x: 360, y: 220 });
+      };
+      $('[data-nav="search"]', bd).onclick = () => openSearch();
+      bd.querySelectorAll('[data-view]').forEach(b => {
+        b.onclick = () => { r.view = b.dataset.view; S.folderView = r.view; saveSave(); render(r.path); };
+      });
+      addr.addEventListener('keydown', e => { if (e.key === 'Enter') $('[data-nav="go"]', bd).click(); });
+      render(path);
+    }
+  });
+  return rec;
+}
+
+/* ===================== 打开文件 ===================== */
+function openFile(path){
+  const e = FS[path];
+  if (!e) return;
+  if (e.rar) return openRar();
+  if (e.img) return openImage(e.img, path);
+  openNotepad(path.split('/').pop(), (e.userBody != null ? e.userBody : e.body), path);
+  if (path.indexOf('值班日志') >= 0) addClue('log');
+  if (path.indexOf('名单') >= 0) addClue('name7');
+  if (path.indexOf('门禁记录') >= 0) addClue('door');
+  if (path.indexOf('未发送的信') >= 0) addClue('letter');
+}
+
+/* ===================== 记事本 ===================== */
+const MENUBARS = [];
+document.addEventListener('click', () => MENUBARS.forEach(m => m.close()));
+function makeMenubar(defs){
+  const bar = E('div', 'menubar');
+  let openIdx = -1;
+  const close = () => { openIdx = -1; defs.forEach(d => { d._m.classList.remove('on'); d._menu.classList.remove('on'); }); };
+  defs.forEach((d, i) => {
+    const m = E('div', 'm', esc(d.label));
+    const menu = E('div', 'menu');
+    (d.items || []).forEach(it => {
+      if (it.sp){ menu.appendChild(E('div', 'sp')); return; }
+      const mi = E('div', 'mi' + (it.dis ? ' dis' : ''));
+      mi.innerHTML = esc(it.label) + (it.kbd ? '<span class="kbd">' + esc(it.kbd) + '</span>' : '');
+      if (!it.dis) mi.onclick = ev => { ev.stopPropagation(); close(); it.fn(); };
+      menu.appendChild(mi);
+    });
+    m.appendChild(menu);
+    m.onclick = ev => { ev.stopPropagation(); const was = openIdx; close(); if (was !== i){ openIdx = i; m.classList.add('on'); menu.classList.add('on'); } };
+    m.onmouseenter = () => { if (openIdx >= 0 && openIdx !== i){ close(); openIdx = i; m.classList.add('on'); menu.classList.add('on'); } };
+    bar.appendChild(m);
+    d._m = m; d._menu = menu;
+  });
+  MENUBARS.push({ close });
+  return bar;
+}
+function notepadSave(rec, asNew){
+  const v = rec.ta.value;
+  let p = rec.path;
+  if (!p || asNew){
+    const name = prompt('另存为（保存到 我的文档）：', (rec.path ? rec.path.split('/').pop() : '新建文本文档.txt'));
+    if (!name) return;
+    p = 'C:/我的文档/' + name.replace(/[\\/:*?"<>|]/g, '_');
+    rec.path = p;
+    rec.el.querySelector('.tb .ti').textContent = p.split('/').pop() + ' - 记事本';
+  }
+  if (FS[p]) FS[p].userBody = v;
+  else FS[p] = { icon:'txt', body:v, userBody:v };
+  S.userFiles = S.userFiles || {};
+  S.userFiles[p] = v;
+  saveSave();
+  rec.statPath.textContent = p.replace(/\//g, '\\');
+  notify('已保存：' + p.replace(/\//g, '\\'));
+}
+function openNotepad(title, body, path){
+  if (title == null) title = '无标题';
+  const id = 'txt:' + (path || ('new:' + title));
+  if (WINS[id]){ focusWin(id); return WINS[id]; }
+  const rec = openWin({ id, title:'', w:680, h:470, body:
+    `<div style="display:flex;flex-direction:column;height:100%;background:#ece9d8">
+      <div data-menu></div>
+      <textarea data-ta spellcheck="false" style="flex:1;border:none;outline:none;resize:none;background:#fff;margin:2px;padding:5px 7px;font:13px/1.6 '宋体',SimSun;white-space:pre;overflow:auto"></textarea>
+      <div style="height:21px;border-top:1px solid #aca899;background:#ece9d8;font-size:11px;padding:3px 8px;color:#333;display:flex" data-stat>
+        <span data-pos>第 1 行，第 1 列</span><span style="margin-left:18px" data-len></span>
+        <span style="margin-left:auto" data-path></span>
+      </div>
+    </div>`,
+    mount(bd, r){
+      bd.style.padding = '0'; bd.style.background = '#ece9d8';
+      const ta = $('[data-ta]', bd);
+      r.ta = ta; r.path = path || ''; r.wrap = false;
+      r.statPath = $('[data-path]', bd);
+      ta.value = body || '';
+      ta.setSelectionRange(0, 0);
+      ta.scrollTop = 0;
+      const fileName = path ? path.split('/').pop() : '无标题';
+      r.el.querySelector('.tb .ti').textContent = fileName + ' - 记事本';
+      if (r.task) r.task.querySelector('span').textContent = fileName + ' - 记事本';
+      r.statPath.textContent = path ? path.replace(/\//g, '\\') : '未保存';
+
+      const updateStat = () => {
+        const upto = ta.value.slice(0, ta.selectionStart);
+        const lines = upto.split('\n');
+        $('[data-pos]', bd).textContent = '第 ' + lines.length + ' 行，第 ' + (lines[lines.length - 1].length + 1) + ' 列';
+        $('[data-len]', bd).textContent = '字符数：' + ta.value.length;
+      };
+      ta.addEventListener('keyup', updateStat);
+      ta.addEventListener('click', updateStat);
+      ta.addEventListener('input', () => { updateStat(); r.dirty = true; });
+      updateStat();
+
+      const wrapToggle = () => {
+        r.wrap = !r.wrap;
+        ta.style.whiteSpace = r.wrap ? 'pre-wrap' : 'pre';
+        ta.style.overflowX = r.wrap ? 'hidden' : 'auto';
+        notify('自动换行：' + (r.wrap ? '开' : '关'));
+      };
+      const setFont = n => { ta.style.fontSize = n + 'px'; };
+      const insertText = t => {
+        const a = ta.selectionStart, b = ta.selectionEnd;
+        ta.setRangeText(t, a, b, 'end');
+        ta.focus(); updateStat();
+      };
+      const bar = makeMenubar([
+        { label:'文件(F)', items:[
+          { label:'新建', kbd:'Ctrl+N', fn:()=>openNotepad('无标题', '') },
+          { label:'打开...', kbd:'Ctrl+O', fn:()=>openFolder('C:/我的文档/') },
+          { label:'保存', kbd:'Ctrl+S', fn:()=>notepadSave(r) },
+          { label:'另存为...', fn:()=>notepadSave(r, true) },
+          { sp:true },
+          { label:'页面设置...', dis:true },
+          { label:'打印...', dis:true },
+          { sp:true },
+          { label:'退出', fn:()=>closeWin(r.id) }
+        ] },
+        { label:'编辑(E)', items:[
+          { label:'撤销', kbd:'Ctrl+Z', fn:()=>{ ta.focus(); document.execCommand('undo'); } },
+          { sp:true },
+          { label:'剪切', kbd:'Ctrl+X', fn:()=>{ ta.focus(); document.execCommand('cut'); } },
+          { label:'复制', kbd:'Ctrl+C', fn:()=>{ ta.focus(); document.execCommand('copy'); } },
+          { label:'粘贴', kbd:'Ctrl+V', fn:()=>{ ta.focus(); document.execCommand('paste'); } },
+          { label:'删除', kbd:'Del', fn:()=>insertText('') },
+          { sp:true },
+          { label:'全选', kbd:'Ctrl+A', fn:()=>{ ta.focus(); ta.select(); } },
+          { label:'时间/日期', kbd:'F5', fn:()=>insertText('23:47 2003-11-07') }
+        ] },
+        { label:'格式(O)', items:[
+          { label:'自动换行', fn:wrapToggle },
+          { label:'字体：小四 (13px)', fn:()=>setFont(13) },
+          { label:'字体：中四 (16px)', fn:()=>setFont(16) },
+          { label:'字体：大四 (20px)', fn:()=>setFont(20) }
+        ] },
+        { label:'查看(V)', items:[
+          { label:'状态栏', tick:true, fn:()=>notify('状态栏已启用。') }
+        ] },
+        { label:'帮助(H)', items:[
+          { label:'关于记事本', fn:()=>msg('关于记事本', 'Microsoft Windows 2000\n记事本\n版本 5.00.2195\n\n本程序受版权法保护。\n\n（此副本由青榆中学网络中心封装）', {x:400,y:230}) }
+        ] }
+      ]);
+      bar.style.flex = 'none';
+      $('[data-menu]', bd).appendChild(bar);
+      ta.addEventListener('keydown', e => {
+        if (e.ctrlKey && e.key.toLowerCase() === 's'){ e.preventDefault(); notepadSave(r); }
+        if (e.key === 'F5'){ e.preventDefault(); insertText('23:47 2003-11-07'); }
+      });
+      if (r.task){
+        r.task.onclick = () => {
+          if (r.el.style.display === 'none'){ r.el.style.display = 'flex'; focusWin(r.id); }
+          else if (+r.el.style.zIndex === zTop){ r.el.style.display = 'none'; r.task.classList.remove('act'); }
+          else focusWin(r.id);
+        };
+      }
+      setTimeout(() => { ta.focus(); ta.setSelectionRange(0, 0); ta.scrollTop = 0; }, 40);
+    }
+  });
+  return rec;
+}
+/* ===================== 计算器 ===================== */
+function openCalc(){
+  const id = 'calc';
+  if (WINS[id]){ focusWin(id); return; }
+  const rec = openWin({ id, title:'计算器', w:250, h:280, x:820, y:200, resize:false, body:
+    '<div style="background:#ece9d8;height:100%;padding:5px;display:flex;flex-direction:column;gap:5px">' +
+      '<div style="background:#fff;border:1px solid #7f9db9;text-align:right;font:16px Consolas;padding:4px 6px;height:28px" data-scr>0</div>' +
+      '<div style="flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:3px" data-pad></div>' +
+    '</div>', mount(bd, r){
+      bd.style.padding = '0';
+      const scr = $('[data-scr]', bd), pad = $('[data-pad]', bd);
+      let cur = '0', acc = null, op = null;
+      const keys = ['7','8','9','/','4','5','6','*','1','2','3','-','0','.','=','+'];
+      const show = () => scr.textContent = cur;
+      const apply = (a, b, o) => o === '+' ? a + b : o === '-' ? a - b : o === '*' ? a * b : (b === 0 ? NaN : a / b);
+      keys.forEach(k => {
+        const b = E('button', null, k);
+        b.style.cssText = 'border:1px solid #aca899;background:linear-gradient(180deg,#fff,#ded9c8);font:13px Tahoma;cursor:pointer';
+        b.onclick = () => {
+          if (k >= '0' && k <= '9'){ cur = cur === '0' ? k : cur + k; }
+          else if (k === '.'){ if (cur.indexOf('.') < 0) cur += '.'; }
+          else if (k === '='){
+            if (op && acc != null){ const v = apply(acc, parseFloat(cur), op); cur = isNaN(v) ? '错误' : String(Math.round(v * 1e10) / 1e10); acc = null; op = null; }
+          } else {
+            if (op && acc != null){ const v = apply(acc, parseFloat(cur), op); cur = String(Math.round(v * 1e10) / 1e10); }
+            acc = parseFloat(cur); op = k; cur = '0';
+          }
+          show();
+        };
+        pad.appendChild(b);
+      });
+      show();
+    } });
+}
+
+/* ===================== 压缩包 ===================== */
+function openRar(){
+  if (S.flags.rar){ openFolder('D:/备份/'); return; }
+  passwordDlg({
+    title:'解压缩 - 需要密码',
+    tip:'备份2003.rar 已加密。\n\n提示：密码见值班日志里的密文。',
+    onOk(v){
+      if (checkGate('rar', v)){
+        S.flags.rar = true; saveSave(); markGate('rar');
+        renderIcons();
+        setTimeout(() => openFolder('D:/备份/'), 200);
+        return true;
+      }
+      return '密码错误：文件头校验失败（CRC error）。';
+    }
+  });
+}
+
+/* ===================== 命令提示符 ===================== */
+function openCmd(){
+  let cwd = 'C:\\网络中心>';
+  const id = 'cmd';
+  openWin({ id, title:'命令提示符', w:680, h:420,
+    body:`<div style="display:flex;flex-direction:column;height:100%;background:#000">
+      <div id="cmdOut" class="mono" style="flex:1;overflow:auto;color:#d8d8d8;padding:10px 12px;white-space:pre-wrap"></div>
+      <div style="display:flex;border-top:1px solid #333;padding:6px 8px">
+        <span id="cmdP" style="color:#d8d8d8;font-family:Consolas;font-size:12.5px;white-space:nowrap">C:\\网络中心&gt;</span>
+        <input id="cmdIn" style="flex:1;background:#000;border:none;outline:none;color:#e8e8e8;font-family:Consolas;font-size:12.5px" autocomplete="off">
+      </div>
+    </div>`,
+    mount(bd){
+      bd.style.padding = '0'; bd.style.background = '#000';
+      const out = $('#cmdOut', bd), inp = $('#cmdIn', bd), pr = $('#cmdP', bd);
+      const w = s => { out.insertAdjacentHTML('beforeend', esc(s) + '\n'); out.scrollTop = out.scrollHeight; };
+      w('Microsoft Windows 2000 [Version 5.00.2195]');
+      w('(C) 版权所有 1985-2000 Microsoft Corp.');
+      w('');
+      w('输入 help 查看可用命令。');
+      w('');
+      inp.focus();
+      const run = () => {
+        const raw = inp.value; inp.value = '';
+        w(cwd + ' ' + raw);
+        const line = raw.trim();
+        if (!line) return;
+        const parts = line.split(/\s+/);
+        const cmd = parts[0].toLowerCase();
+        const arg = line.slice(parts[0].length).trim();
+        if (cmd === 'help'){
+          w('可用命令：');
+          w('  dir                 列出当前目录');
+          w('  type <文件>         显示文本文件内容');
+          w('  cd <目录>           切换目录（支持 C:\\ D:\\ 根目录）');
+          w('  decode <Base64>     解码 Base64 文本');
+          w('  open \\\\QYSRV       连接档案服务器（需口令）');
+          w('  whoami              显示当前身份');
+          w('  ver / date          系统信息');
+          w('  cls                 清屏');
+        } else if (cmd === 'dir'){
+          const p = cwd.replace(/>$/, '');
+          const items = ['C:\\网络中心','C:\\我的文档','D:\\'].indexOf(p) >= 0 ? listDir(p.replace(/\\/g,'/')) : [];
+          w(' 驱动器 ' + p + ' 中的卷没有标签。');
+          items.forEach(it => w('  ' + (it.dir ? '<DIR>        ' : '       1024 ') + it.name));
+          w(' 共 ' + items.length + ' 个对象');
+        } else if (cmd === 'type'){
+          const key = Object.keys(FS).find(k => k.split('/').pop().toLowerCase() === String(arg).replace(/\\/g,'/').split('/').pop().toLowerCase());
+          if (key && !FS[key].need){ w(FS[key].body || '（非文本文件）'); }
+          else if (key && FS[key].need && !S.flags[FS[key].need]){ w('拒绝访问。'); }
+          else w('找不到文件：' + arg);
+        } else if (cmd === 'decode'){
+          if (!arg){ w('用法：decode <Base64>'); return; }
+          try{ w(decodeURIComponent(escape(atob(arg)))); }catch(e){ w('解码失败：输入不是合法的 Base64。'); }
+        } else if (cmd === 'whoami'){
+          w('QY-PC-07\\admin');
+          w('（备注：此账号由系统自动创建，无对应教职工档案）');
+        } else if (cmd === 'cd'){
+          if (!arg) { w('C:\\网络中心'); return; }
+          if (/^[cCdD]:\\?$/.test(arg)) cwd = arg.slice(0,2).toUpperCase() + '\\>';
+          else w('系统找不到指定的路径。');
+        } else if (cmd === 'open'){
+          if (/qysrv/i.test(arg)){
+            if (S.flags.server){ showArchive(); return; }
+            passwordDlg({
+              title:'连接到 \\\\QYSRV',
+              tip:'档案服务器 \\\\QYSRV 需要口令。\n\n（口令为四位数，11 月 7 日的监控里有。）',
+              onOk(v){
+                if (checkGate('server', v)){
+                  S.flags.server = true; saveSave(); markGate('server'); renderIcons();
+                  setTimeout(showArchive, 200);
+                  return true;
+                }
+                return '口令错误：连接被服务器拒绝。';
+              }
+            });
+          } else w('无法解析该路径。');
+        } else if (cmd === 'ver'){
+          w('Windows 2000 [Version 5.00.2195]  ·  QY-NET build 07');
+        } else if (cmd === 'date'){
+          w('当前日期：2003-11-07   23:41');
+          w('（时间服务不可用，日期无法修改）');
+        } else if (cmd === 'cls'){
+          out.innerHTML = '';
+        } else if (cmd === 'exit'){
+          closeWin(id);
+        } else {
+          w("'" + parts[0] + "' 不是内部或外部命令，也不是可运行的程序。");
+        }
+        w('');
+        pr.textContent = cwd + ' ';
+      };
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+    }
+  });
+}
+
+/* ===================== 服务器归档 ===================== */
+function showArchive(){
+  const hex = SERVER_LOG;
+  openWin({ id:'archive', title:'\\\\QYSRV\\archive\\NODE07', w:760, h:520,
+    onClose:() => stopBell(),
+    body:`<div style="display:flex;flex-direction:column;height:100%">
+      <div class="bar"><span style="flex:1">\\\\QYSRV\\archive\\NODE07　（只读）</span></div>
+      <div style="flex:1;display:flex;background:#fff">
+        <div style="width:210px;border-right:1px solid #aca899;background:#f6f4ec;padding:6px">
+          <div data-f="log" style="padding:5px 6px;cursor:pointer;border:1px solid transparent">📄 SERVER.LOG</div>
+          <div data-f="bell" style="padding:5px 6px;cursor:pointer;border:1px solid transparent">🔊 校铃_1107.wav</div>
+          <div style="margin-top:14px;font-size:11px;color:#888;padding:6px;line-height:1.7">
+            目录属性：<br>节点 07 / 归档状态<br>最后写入 2003-11-08 00:00
+          </div>
+        </div>
+        <div id="archView" style="flex:1;overflow:auto;padding:10px 12px"></div>
+      </div>
+    </div>`,
+    mount(bd){
+      bd.style.padding = '0'; bd.style.background = '#ece9d8';
+      const view = $('#archView', bd);
+      const showLog = () => {
+        view.innerHTML = '<div style="color:#666;font-size:11px;margin-bottom:6px">十六进制转储（右侧 ASCII 栏为明文）</div>' +
+          '<div class="mono" style="font-size:12px">' + esc(hex) + '</div>';
+        addClue('hex');
+      };
+      const showBell = () => {
+        view.innerHTML = '<div style="font-size:12px;line-height:2">校铃_1107.wav　（11 秒）<br><br>' +
+          '<button class="xpbtn bellToggle" id="bellPlay">▶ 播放录音</button> ' +
+          '<button class="xpbtn" id="bellStop">■ 停止</button> ' +
+          '<span id="bellLamp" style="display:inline-block;width:14px;height:14px;background:#333;border:1px solid #666;vertical-align:-2px;margin-left:10px"></span>' +
+          '<div style="color:#666;font-size:11px;margin-top:12px">2003-11-07 23:45 消防演练校铃。音频被替换过一次（波形校验不一致），里面混着一段规律的断续声。</div></div>';
+        $('#bellPlay', view).onclick = () => toggleBell($('#bellLamp', view));
+        $('#bellStop', view).onclick = () => stopBell();
+        addClue('morse');
+      };
+      view.innerHTML = '<div style="color:#666;font-size:12px">选择左侧文件查看。</div>';
+      bd.querySelectorAll('[data-f]').forEach(d => {
+        d.onmouseenter = () => d.style.background = '#e8f0fb';
+        d.onmouseleave = () => d.style.background = 'transparent';
+        d.onclick = () => d.dataset.f === 'log' ? showLog() : showBell();
+      });
+    }
+  });
+}
+
+/* ===================== 浏览器 ===================== */
+function openBrowser(url){
+  const id = 'ie';
+  if (WINS[id]){ focusWin(id); if (url) navTo(WINS[id], url); return; }
+  openWin({ id, title:'青榆校园网 - Microsoft Internet Explorer', w:820, h:600,
+    body:`<div style="display:flex;flex-direction:column;height:100%">
+      <div class="bar" style="gap:4px">
+        <button class="xpbtn" data-nav="back" title="后退">后退</button>
+        <button class="xpbtn" data-nav="fwd" title="前进">前进</button>
+        <button class="xpbtn" data-nav="stop" title="停止">停止</button>
+        <button class="xpbtn" data-nav="reload" title="刷新">刷新</button>
+        <button class="xpbtn" data-nav="home" title="主页">主页</button>
+        <span style="margin-left:4px">地址</span>
+        <span style="flex:1;display:flex"><input id="ieUrl" style="flex:1;height:20px;border:1px solid #7f9db9;padding:0 5px;font:11px Consolas" value="http://www.qy-campus.net/"><button class="xpbtn" id="ieGo">转到</button></span>
+      </div>
+      <div id="ieView" style="flex:1;overflow:auto;background:#fff"></div>
+      <div style="height:18px;background:#ece9d8;border-top:1px solid #aca899;font-size:11px;color:#444;padding:1px 8px" id="ieStat">完成</div>
+    </div>`,
+    mount(bd, rec){
+      bd.style.padding = '0'; bd.style.background = '#fff';
+      rec.hist = []; rec.hi = -1;
+      const go = (u) => navTo(rec, u);
+      $('#ieGo', bd).onclick = () => go($('#ieUrl', bd).value.trim());
+      $('#ieUrl', bd).addEventListener('keydown', e => { if (e.key === 'Enter') go(e.target.value.trim()); });
+      bd.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
+        const a = b.dataset.nav;
+        if (a === 'home') go('http://www.qy-campus.net/');
+        else if (a === 'back'){ if (rec.hi > 0){ rec.hi--; renderPage(rec, rec.hist[rec.hi]); } }
+        else if (a === 'fwd'){ if (rec.hi < rec.hist.length - 1){ rec.hi++; renderPage(rec, rec.hist[rec.hi]); } }
+        else if (a === 'reload') renderPage(rec, rec.cur || 'http://www.qy-campus.net/');
+        else if (a === 'stop') $('#ieStat', bd).textContent = '已停止';
+      });
+      go(url || 'http://www.qy-campus.net/');
+    }
+  });
+}
+function normalizeUrl(u){
+  u = String(u || '').trim();
+  if (!u) return 'http://www.qy-campus.net/';
+  if (!/^https?:\/\//i.test(u)) u = 'http://' + u.replace(/^\/+/, '');
+  u = u.replace(/^http:\/\/qy-campus\.net/i, 'http://www.qy-campus.net');
+  if (/^https?:\/\/[^/]+$/i.test(u)) u += '/';
+  else if (!/\/$/.test(u) && PAGES[u + '/']) u += '/';
+  return u;
+}
+function navTo(rec, url){
+  url = normalizeUrl(url);
+  rec.hist = rec.hist || [];
+  if (rec.hi == null) rec.hi = rec.hist.length - 1;
+  rec.hist = rec.hist.slice(0, rec.hi + 1);
+  rec.hist.push(url);
+  rec.hi = rec.hist.length - 1;
+  renderPage(rec, url);
+}
+function renderPage(rec, url){
+  rec.cur = url;
+  const bd = rec.bd;
+  $('#ieUrl', bd).value = url;
+  if (rec.hist && rec.hist[rec.hi] !== url){ rec.hist.push(url); rec.hi = rec.hist.length - 1; }
+  const view = $('#ieView', bd);
+  const page = PAGES[url];
+  let dnsFail = false;
+  if (!page){
+    if (/qy-campus\.net/i.test(url)) view.innerHTML = campusMissing(url);
+    else {
+      view.innerHTML = '<div class="ie-load" style="flex-direction:column;line-height:2"><div style="font-size:14px;color:#333">无法显示网页</div><div style="color:#666">找不到服务器或 DNS 错误：' + esc(url) + '</div><div style="color:#999;font-size:11px;margin-top:10px">请检查地址是否输入正确。本机未连接互联网。</div></div>';
+      dnsFail = true;
+    }
+  } else {
+    view.innerHTML = page();
+  }
+  $('#ieStat', bd).textContent = dnsFail ? '找不到服务器' : '完成';
+  const bb = bd.querySelector('[data-nav="back"]'), bf = bd.querySelector('[data-nav="fwd"]');
+  if (bb) bb.style.opacity = (rec.hi > 0 ? '1' : '.45');
+  if (bf) bf.style.opacity = (rec.hi < (rec.hist ? rec.hist.length - 1 : 0) ? '1' : '.45');
+  view.querySelectorAll('[data-go]').forEach(a => a.onclick = () => navTo(rec, a.dataset.go));
+  // 论坛登录
+  const lb = $('#bbsLogin', view);
+  if (lb){
+    const doLogin = () => {
+      const p = $('#bbsPass', view).value;
+      if (checkGate('bbs', p)){ markGate('bbs'); navTo(rec, 'http://bbs.qy-campus.net/'); }
+      else $('#bbsMsg', view).textContent = '密码错误。';
+    };
+    lb.onclick = doLogin;
+    $('#bbsPass', view).addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  }
+  if (url.indexOf('/t4') >= 0) addClue('bbskey');
+}
+
+/* ===================== 邮件 ===================== */
+function openMail(){
+  const id = 'mail';
+  openWin({ id, title:'收件箱 - Outlook Express', w:760, h:500,
+    body:`<div style="display:flex;height:100%">
+      <div style="width:190px;background:#f6f4ec;border-right:1px solid #aca899;padding:8px;font-size:12px;line-height:2">
+        <div style="font-weight:bold;color:#1c3f70;margin-bottom:6px">文件夹</div>
+        <div>📥 收件箱 (4)</div>
+        <div style="color:#888">📤 已发送 (0)</div>
+        <div style="color:#888">🗑 已删除 (1)</div>
+        <div style="color:#888">📝 草稿 (1)</div>
+        <div style="margin-top:16px;font-size:11px;color:#888;line-height:1.7">账号：netcenter@qy-campus.net<br>服务器：211.28.16.7</div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column">
+        <div style="height:26px;background:#ece9d8;border-bottom:1px solid #aca899;display:flex;gap:8px;align-items:center;padding:0 8px;font-size:11px">
+          <span style="flex:1">收件箱</span><span style="color:#444">共 4 封，未读 2 封</span>
+        </div>
+        <div id="mailList" style="flex:1;overflow:auto;background:#fff"></div>
+      </div>
+    </div>`,
+    mount(bd){
+      bd.style.padding = '0'; bd.style.background = '#ece9d8';
+      const box = $('#mailList', bd);
+      MAILS.forEach(m => {
+        const row = E('div', null,
+          '<span style="font-weight:bold;font-size:12px">' + esc(m.subj) + '</span>' +
+          '<span style="float:right;color:#666;font-size:11px">' + esc(m.date) + '</span>' +
+          '<div style="font-size:11px;color:#666;margin-top:2px">' + esc(m.from) + (m.key === 'rar' ? '　🔒 含加密附件' : '') + '</div>');
+        row.style.cssText = 'padding:8px 12px;border-bottom:1px solid #eee;cursor:pointer';
+        row.onmouseenter = () => row.style.background = '#eef4ff';
+        row.onmouseleave = () => row.style.background = '#fff';
+        row.onclick = () => openMailBody(m);
+        box.appendChild(row);
+      });
+    }
+  });
+}
+function openMailBody(m){
+  const att = m.key === 'rar'
+    ? '<div style="margin-top:14px;border-top:1px dashed #bbb;padding-top:10px;font-size:12px">📎 附件：' +
+      '<a id="att" style="color:#0b3fa8;text-decoration:underline;cursor:pointer">录音说明.rar（2 KB，已加密）</a></div>'
+    : '';
+  const rec = openWin({ id:'mail:' + m.id, title:m.subj + ' - 邮件', w:600, h:460,
+    body:`<div style="display:flex;flex-direction:column;height:100%">
+      <div style="background:#f6f4ec;border-bottom:1px solid #aca899;padding:8px 12px;font-size:12px;line-height:1.8">
+        <div><b>发件人：</b>${esc(m.from)}</div>
+        <div><b>主题：</b>${esc(m.subj)}</div>
+        <div><b>时间：</b>${esc(m.date)}</div>
+      </div>
+      <div class="doc" style="flex:1;overflow:auto">${esc(m.body)}${att}</div>
+    </div>`,
+    mount(bd){ bd.style.padding = '0'; bd.style.background = '#fff'; }
+  });
+  const a = $('#att', rec.bd);
+  if (a) a.onclick = () => attachmentDlg(m);
+}
+function attachmentDlg(m){
+  passwordDlg({
+    title:'解压 录音说明.rar',
+    tip:'附件已加密。\n\n提示：密码是论坛帖里解出的英文单词（大写）。',
+    onOk(v){
+      if (checkGate('mailrar', v)){
+        markGate('mailrar');
+        setTimeout(() => attachContent(), 150);
+        return true;
+      }
+      return '密码错误。';
+    }
+  });
+}
+function attachContent(){
+  openNotepad('录音说明.txt', `服务器归档 · 操作说明
+==============================
+
+一、服务器
+    地址：\\\\QYSRV      在命令提示符里输入： open \\\\QYSRV
+    口令：四位数，出现在 2003-11-07 23:47 的走廊监控画面里。
+    直接拖到最后 3 分钟，画面抖得厉害。
+
+二、归档内容
+    SERVER.LOG      十六进制转储。右侧 ASCII 栏是明文的，别被左边骗了。
+    校铃_1107.wav   消防演练校铃。里面混了一小段摩斯码，
+                    短的是点，长的是划，字母之间停顿更长。
+
+三、证据包（evidence.exe）
+    合成口令 = [录音里那个单词] + [你的机位号，补成两位]
+    中间不要空格，不要连字符。
+
+四、最后一件事
+    第七号的名字，在学籍卡上。
+    看完之后，你就可以走了。
+    —— 其实你走不了。
+
+                                       王立群
+                                       2003-11-07 23:33`, 'D:/备份/录音说明.txt');
+}
+
+/* ===================== 密码学工具箱 ===================== */
+function openToolbox(){
+  const tab = '<div class="bar" id="toolTabs">' +
+    ['Base64','十六进制','二进制','凯撒/ROT13','维吉尼亚','摩斯'].map((t,i) =>
+      '<button class="xpbtn" data-t="' + i + '" style="' + (i===0?'background:#ffd;':'') + '">' + t + '</button>').join('') + '</div>';
+  openWin({ id:'toolbox', title:'密码学工具箱 v1.2 - 网络中心自用', w:700, h:470,
+    body:`<div style="display:flex;flex-direction:column;height:100%">
+      ${tab}
+      <div style="padding:10px 12px;flex:1;display:flex;flex-direction:column;gap:8px;background:#ece9d8" id="toolBody"></div>
+    </div>`,
+    mount(bd, rec){
+      bd.style.padding = '0'; bd.style.background = '#ece9d8';
+      const body = $('#toolBody', bd);
+      const btns = bd.querySelectorAll('[data-t]');
+      btns.forEach(b => b.onclick = () => { btns.forEach(x => x.style.background = ''); b.style.background = '#ffd'; renderTool(+b.dataset.t); });
+      const area = html => { body.innerHTML = html; };
+      function io(extra, btnText, fn){
+        area(`
+          <div style="font-size:11px;color:#444">输入</div>
+          <textarea id="tIn" style="height:78px;width:100%;border:1px solid #7f9db9;padding:6px;font:12px Consolas;resize:none"></textarea>
+          ${extra || ''}
+          <div><button class="xpbtn" id="tGo">${btnText}</button>
+          <button class="xpbtn" id="tSwap">结果填回输入</button></div>
+          <div style="font-size:11px;color:#444">输出</div>
+          <textarea id="tOut" readonly style="flex:1;width:100%;border:1px solid #7f9db9;padding:6px;font:12px Consolas;resize:none;background:#fbfbf5"></textarea>`);
+        $('#tGo', body).onclick = () => { try{ $('#tOut', body).value = fn($('#tIn', body).value); }catch(e){ $('#tOut', body).value = '出错：' + e.message; } };
+        $('#tSwap', body).onclick = () => { $('#tIn', body).value = $('#tOut', body).value; };
+      }
+      function renderTool(i){
+        if (i === 0) io('', 'Base64 解码 →', v => {
+          const b = atob(v.replace(/\s+/g,''));
+          try{ return decodeURIComponent(escape(b)); }catch(e){ return b; }
+        });
+        if (i === 1) io('', '十六进制 → 文本', v => {
+          const h = v.replace(/[^0-9a-fA-F]/g,'');
+          let s = '';
+          for (let k = 0; k + 1 < h.length; k += 2){ const c = parseInt(h.substr(k,2),16); if (c) s += String.fromCharCode(c); }
+          try{ return decodeURIComponent(escape(s)); }catch(e){ return s; }
+        });
+        if (i === 2) io('', '二进制 → 文本', v => {
+          const bits = v.replace(/[^01]/g,'');
+          let s = '';
+          for (let k = 0; k + 7 < bits.length; k += 8) s += String.fromCharCode(parseInt(bits.substr(k,8),2));
+          try{ return decodeURIComponent(escape(s)); }catch(e){ return s; }
+        });
+        if (i === 3) io('<div style="font-size:11px">位移量（负数为反向）：<input id="tShift" value="13" style="width:60px;border:1px solid #7f9db9;padding:1px 4px"></div>', '凯撒解码 →', v => {
+          const sh = parseInt($('#tShift', body).value || '13', 10);
+          return v.replace(/[a-zA-Z]/g, c => {
+            const base = c <= 'Z' ? 65 : 97;
+            return String.fromCharCode(((c.charCodeAt(0) - base + sh % 26 + 26) % 26) + base);
+          });
+        });
+        if (i === 4) io('<div style="font-size:11px">密钥：<input id="tKey" value="" placeholder="密钥" style="width:120px;border:1px solid #7f9db9;padding:1px 4px"></div>', '维吉尼亚解码 →', v => vig(v, $('#tKey', body).value, false));
+        if (i === 5) io('', '摩斯 → 文本', v => {
+          const map = { '.-':'A','-...':'B','-.-.':'C','-..':'D','.':'E','..-.':'F','--.':'G','....':'H','..':'I','.---':'J','-.-':'K','.-..':'L','--':'M','-.':'N','---':'O','.--.':'P','--.-':'Q','.-.':'R','...':'S','-':'T','..-':'U','...-':'V','.--':'W','-..-':'X','-.--':'Y','--..':'Z' };
+          return v.trim().split(/\s+/).map(x => map[x] || '?').join('');
+        });
+      }
+      renderTool(0);
+    }
+  });
+}
+function vig(text, key, enc){
+  key = (key || '').toUpperCase().replace(/[^A-Z]/g,'');
+  if (!key) throw new Error('密钥不能为空');
+  let j = 0, out = '';
+  for (const ch of text.toUpperCase()){
+    const n = ch.charCodeAt(0);
+    if (n >= 65 && n <= 90){
+      const k = key.charCodeAt(j % key.length) - 65;
+      out += String.fromCharCode(65 + ((n - 65 + (enc ? k : -k) + 26) % 26));
+      j++;
+    } else out += ch;
+  }
+  return out;
+}
+
+/* ===================== 调查笔记 ===================== */
+function openClues(){
+  const items = S.clues.map(c => '<li style="margin-bottom:9px;line-height:1.85">' + esc(CLUE_DEF[c] || c) + '</li>').join('') || '<li style="color:#888">还没有任何记录。</li>';
+  openWin({ id:'clues', title:'调查笔记', w:600, h:480,
+    body:`<div style="display:flex;flex-direction:column;height:100%">
+      <div class="bar"><span style="flex:1">调查记录　·　自动保存</span><span>2003-11-07</span></div>
+      <div style="flex:1;overflow:auto;padding:10px 16px;background:#fff;font:12.5px/1.9 '宋体'">
+        <div style="font-weight:bold;color:#8a1c1c;margin-bottom:6px">已记录</div>
+        <ul style="padding-left:18px;margin:0">${items}</ul>
+      </div>
+      <div style="padding:6px 10px;background:#ece9d8;border-top:1px solid #aca899;font-size:11px">以下为手写备注：</div>
+      <textarea id="noteBox" style="height:110px;border:none;border-top:1px solid #ccc;padding:8px;font:12px '宋体';resize:none;outline:none">${esc(S.notes || '')}</textarea>
+    </div>`,
+    mount(bd){ bd.style.padding = '0';
+      $('#noteBox', bd).addEventListener('input', e => { S.notes = e.target.value; saveSave(); });
+    }
+  });
+}
+
+/* ===================== 帮助 ===================== */
+function openHelp(){
+  msg('帮助和支持', 'Windows 2000 Professional 帮助\n\n· 本机由青榆中学网络中心维护\n· 报修电话：内线 8072（周一至周五 8:00—17:00）\n· 请勿自行重装系统或拆卸机箱\n\n（帮助文件已损坏，部分主题无法显示。）', { w: 460 });
+}
+/* ===================== 服务器日志（十六进制转储） ===================== */
+const SERVER_LOG =
+`00000000  51 59 53 52 56 20 4c 4f 47 20 2d 2d 20 4e 4f 44  |QYSRV LOG -- NOD|
+00000010  45 20 30 37 0a 4e 41 4d 45 20 20 20 3a 20 4c 49  |E 07.NAME   : LI|
+00000020  4e 5a 48 49 59 55 41 4e 0a 43 4c 41 53 53 20 20  |NZHIYUAN.CLASS  |
+00000030  3a 20 31 2d 33 0a 41 47 45 20 20 20 20 3a 20 31  |: 1-3.AGE    : 1|
+00000040  36 0a 53 54 41 54 55 53 20 3a 20 41 52 43 48 49  |6.STATUS : ARCHI|
+00000050  56 45 44 0a 52 45 50 4c 41 59 20 3a 20 37 20 54  |VED.REPLAY : 7 T|
+00000060  49 4d 45 53 0a 4c 41 53 54 20 20 20 3a 20 32 30  |IMES.LAST   : 20|
+00000070  30 33 2d 31 31 2d 30 37 20 32 33 3a 34 37 0a 4b  |03-11-07 23:47.K|
+00000080  45 45 50 20 20 20 3a 20 4d 45 4d 4f 52 59 20 49  |EEP   : MEMORY I|
+00000090  4d 41 47 45 20 4f 4e 4c 59 0a 4e 4f 54 45 20 20  |MAGE ONLY.NOTE  |
+000000a0  20 3a 20 53 55 42 4a 45 43 54 20 44 4f 45 53 20  | : SUBJECT DOES |
+000000b0  4e 4f 54 20 4b 4e 4f 57 0a 44 45 41 44 4c 49 4e  |NOT KNOW.DEADLIN|
+000000c0  45 3a 20 4e 45 56 45 52                          |E: NEVER|`;
+
+/* ===================== 壁纸 ===================== */
+function drawWallpaper(){
+  const box = document.getElementById('wallpaper');
+  box.innerHTML = '';
+  const c = E('canvas'); c.width = 1280; c.height = 800;
+  box.appendChild(c);
+  const g = c.getContext('2d');
+  if (S.wall && S.wall !== 1){ drawWallpaperInto(g, 1280, 800, S.wall); return; }
+  const sky = g.createLinearGradient(0, 0, 0, 800);
+  sky.addColorStop(0, '#0a1730'); sky.addColorStop(0.55, '#16305a'); sky.addColorStop(1, '#0b1220');
+  g.fillStyle = sky; g.fillRect(0, 0, 1280, 800);
+  // 月亮
+  g.beginPath(); g.arc(1040, 120, 34, 0, Math.PI * 2);
+  g.fillStyle = 'rgba(226,232,200,.85)'; g.fill();
+  const halo = g.createRadialGradient(1040, 120, 26, 1040, 120, 120);
+  halo.addColorStop(0, 'rgba(226,232,200,.22)'); halo.addColorStop(0.55, 'rgba(226,232,200,.07)'); halo.addColorStop(1, 'rgba(226,232,200,0)');
+  g.beginPath(); g.arc(1040, 120, 120, 0, Math.PI * 2);
+  g.fillStyle = halo; g.fill();
+  // 楼体
+  const wall = g.createLinearGradient(0, 280, 0, 690);
+  wall.addColorStop(0, '#11202f'); wall.addColorStop(0.5, '#0c1826'); wall.addColorStop(1, '#060c14');
+  g.fillStyle = wall;
+  g.fillRect(120, 300, 700, 380);
+  // 屋顶
+  g.fillStyle = '#16283a';
+  g.beginPath();
+  g.moveTo(108, 300); g.lineTo(470, 246); g.lineTo(832, 300); g.closePath();
+  g.fill();
+  g.strokeStyle = 'rgba(150,190,240,.22)'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(108, 300); g.lineTo(470, 246); g.lineTo(832, 300); g.stroke();
+  // 中央钟楼
+  g.fillStyle = '#0f1e2e'; g.fillRect(430, 214, 80, 60);
+  g.beginPath(); g.arc(470, 244, 22, 0, Math.PI * 2);
+  g.fillStyle = 'rgba(230,220,180,.14)'; g.fill();
+  g.strokeStyle = 'rgba(230,220,180,.5)'; g.lineWidth = 1.5; g.stroke();
+  g.beginPath(); g.moveTo(470, 244); g.lineTo(470, 230); g.moveTo(470, 244); g.lineTo(480, 248); g.stroke();
+  // 窗户
+  for (let r = 0; r < 4; r++){
+    for (let i = 0; i < 11; i++){
+      const x = 152 + i * 58, y = 330 + r * 74;
+      const lit = ((r * 11 + i) % 9 === 4);
+      g.fillStyle = lit ? 'rgba(240,206,130,.5)' : 'rgba(28,46,66,.75)';
+      g.fillRect(x, y, 34, 40);
+      g.strokeStyle = 'rgba(120,160,210,.14)'; g.lineWidth = 1;
+      g.strokeRect(x, y, 34, 40);
+    }
+  }
+  // 大门
+  g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(438, 596, 76, 84);
+  g.fillStyle = 'rgba(240,206,130,.22)'; g.fillRect(452, 612, 48, 68);
+  // 地面
+  g.fillStyle = '#05080d'; g.fillRect(0, 680, 1280, 120);
+  g.fillStyle = 'rgba(120,170,255,.06)'; g.fillRect(0, 678, 1280, 2);
+  g.fillStyle = 'rgba(120,170,255,.03)';
+  g.beginPath(); g.moveTo(470, 680); g.lineTo(360, 800); g.lineTo(600, 800); g.closePath(); g.fill();
+  // 噪点 + 扫描线
+  for (let i = 0; i < 5000; i++){
+    g.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.025) + ')';
+    g.fillRect(Math.random() * 1280, Math.random() * 800, 1, 1);
+  }
+  g.font = '12px "宋体"'; g.fillStyle = 'rgba(190,210,240,.35)';
+  g.fillText('青榆中学 · 网络中心 QY-PC-07', 30, 775);
+  g.textAlign = 'right';
+  g.fillText('1998 - 2003', 1250, 775);
+  g.textAlign = 'left';
+}
+
+/* ===================== 图片查看器 ===================== */
+function openImage(kind, path){
+  const id = 'img:' + kind;
+  if (WINS[id]){ focusWin(id); return; }
+  const isPlan = kind === 'plan';
+  const w = isPlan ? 800 : 700, h = isPlan ? 620 : 560;
+  openWin({ id, title:(path ? path.split('/').pop() : '图片') + ' - 图片查看器', w, h,
+    body:`<div style="display:flex;flex-direction:column;height:100%;background:#2b2b2b">
+      <div style="height:26px;background:#ece9d8;border-bottom:1px solid #aca899;display:flex;align-items:center;gap:8px;padding:0 8px;font-size:11px">
+        <span id="exLabel" style="white-space:nowrap;flex:none">曝光补偿</span>
+        <input id="exRange" type="range" min="0" max="100" value="0" style="width:180px;flex:none">
+        <span id="exVal" style="font-family:Consolas;flex:none">0%</span>
+        <span style="margin-left:auto;color:#666">${esc(path || '')}</span>
+      </div>
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;overflow:auto" id="imgBox"></div>
+      <div style="height:20px;background:#ece9d8;border-top:1px solid #aca899;font-size:11px;padding:2px 8px;color:#444" id="imgStat">
+        ${isPlan ? '实验楼 B 区平面图 · 扫描件 · 底色偏暗，建议调高曝光。' : '学籍卡 · 扫描件'}
+      </div>
+    </div>`,
+    mount(bd){
+      bd.style.padding = '0'; bd.style.background = '#2b2b2b';
+      const box = $('#imgBox', bd);
+      const c = E('canvas');
+      c.width = isPlan ? 780 : 660; c.height = isPlan ? 470 : 400;
+      c.style.cssText = 'max-width:100%;box-shadow:0 0 12px rgba(0,0,0,.8)';
+      box.appendChild(c);
+      const g = c.getContext('2d');
+      const render = (ex) => { isPlan ? drawPlan(g, c.width, c.height, ex) : drawIdCard(g, c.width, c.height); };
+      render(0);
+      const r = $('#exRange', bd), v = $('#exVal', bd);
+      r.addEventListener('input', () => {
+        const ex = +r.value / 100; v.textContent = r.value + '%'; render(ex);
+        if (ex > 0.82){ addClue('plan'); $('#imgStat', bd).textContent = '……B307 那一格里，有一行很小的手写字。'; }
+      });
+      if (!isPlan) $('#exLabel', bd).style.cssText = 'color:#999';
+      if (!isPlan){ r.style.display = 'none'; v.style.display = 'none'; $('#exLabel', bd).textContent = ''; addClue('idcard'); }
+    }
+  });
+}
+function drawPlan(g, W, H, ex){
+  g.fillStyle = '#1b1b1b'; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,255,255,' + (0.05 + ex * 0.2) + ')';
+  g.font = '13px "宋体"';
+  g.fillText('青榆中学 · 实验楼 B 区 平面图（扫描件 2003.11）', 22, 26);
+  // 外框
+  g.strokeStyle = 'rgba(200,210,220,' + (0.35 + ex * 0.4) + ')';
+  g.lineWidth = 2;
+  g.strokeRect(30, 44, W - 60, H - 96);
+  const n = 7, roomW = 96, left = 40, topA = 54, topB = 268, roomH = 130;
+  // 走廊
+  g.fillStyle = 'rgba(120,180,255,' + (0.04 + ex * 0.08) + ')';
+  g.fillRect(left, 196, n * roomW, 62);
+  g.fillStyle = 'rgba(220,230,240,' + (0.3 + ex * 0.3) + ')';
+  g.font = '11px "宋体"';
+  g.fillText('走 廊   （监控 CAM-B03 位于东端）', left + 16, 232);
+  for (let i = 0; i < n; i++){
+    const x = left + i * roomW;
+    g.strokeStyle = 'rgba(190,200,215,' + (0.28 + ex * 0.35) + ')';
+    g.lineWidth = 1;
+    g.strokeRect(x, topA, roomW, roomH);
+    g.strokeRect(x, topB, roomW, roomH);
+    g.fillStyle = 'rgba(215,225,240,' + (0.35 + ex * 0.4) + ')';
+    g.font = '11px "宋体"';
+    g.fillText('A30' + (i + 1), x + 8, topA + 18);
+    g.fillText('B30' + (i + 1), x + 8, topB + 18);
+    // 门
+    g.strokeStyle = 'rgba(200,210,220,' + (0.3 + ex * 0.3) + ')';
+    g.beginPath(); g.moveTo(x + roomW - 30, topA + roomH); g.lineTo(x + roomW - 30, topA + roomH + 22); g.stroke();
+    g.beginPath(); g.moveTo(x + roomW - 30, topB); g.lineTo(x + roomW - 30, topB - 22); g.stroke();
+  }
+  // B307 红叉
+  const bx = left + 6 * roomW, by = topB;
+  g.strokeStyle = 'rgba(200,40,40,' + (0.75 + ex * 0.25) + ')';
+  g.lineWidth = 4;
+  g.beginPath(); g.moveTo(bx + 12, by + 40); g.lineTo(bx + roomW - 12, by + 110); g.stroke();
+  g.beginPath(); g.moveTo(bx + roomW - 12, by + 40); g.lineTo(bx + 12, by + 110); g.stroke();
+  // 隐藏信息
+  if (ex > 0.02){
+    g.globalAlpha = Math.max(0, (ex - 0.55) / 0.45);
+    g.fillStyle = '#ffe14a';
+    g.font = 'bold 14px "宋体"';
+    g.fillText('23:47', bx + 24, by + 127);
+    g.globalAlpha = 1;
+  }
+  // 图例
+  g.fillStyle = 'rgba(200,210,225,' + (0.28 + ex * 0.3) + ')';
+  g.font = '11px "宋体"';
+  g.fillText('图例：红叉 = 已封闭 / 停用      制图：教务处      审核：王立群', 40, H - 32);
+  // 扫描噪点
+  for (let i = 0; i < 900; i++){
+    g.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.03) + ')';
+    g.fillRect(Math.random() * W, Math.random() * H, 1, 1);
+  }
+}
+function drawIdCard(g, W, H){
+  g.fillStyle = '#12203a'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#e9eef6'; g.fillRect(18, 18, W - 36, H - 36);
+  g.fillStyle = '#1c4f9c'; g.fillRect(18, 18, W - 36, 52);
+  g.fillStyle = '#fff'; g.font = 'bold 19px "宋体"';
+  g.fillText('青榆中学  学生学籍卡', 40, 52);
+  g.fillStyle = '#333'; g.font = '14px "宋体"';
+  const rows = [['姓　　名', '林知远'], ['学　　号', '20030312'], ['班　　级', '高一（3）班'], ['入校时间', '一九九八年九月'], ['住宿情况', '住校 · B 区宿舍楼 302']];
+  rows.forEach((r, i) => { g.fillText(r[0], 60, 120 + i * 42); g.fillText('：' + r[1], 160, 120 + i * 42); });
+  // 照片框
+  g.strokeStyle = '#666'; g.lineWidth = 1; g.strokeRect(W - 190, 96, 120, 150);
+  g.fillStyle = '#cfd6df'; g.fillRect(W - 190, 96, 120, 150);
+  g.strokeStyle = '#9aa3af';
+  g.beginPath(); g.moveTo(W - 190, 96); g.lineTo(W - 70, 246); g.stroke();
+  g.beginPath(); g.moveTo(W - 70, 96); g.lineTo(W - 190, 246); g.stroke();
+  g.fillStyle = '#6b7684'; g.font = '11px "宋体"';
+  g.fillText('照片区', W - 160, 176);
+  // 章
+  g.save(); g.translate(W - 120, H - 60); g.rotate(-0.18);
+  g.strokeStyle = 'rgba(190,40,40,.75)'; g.lineWidth = 3; g.strokeRect(-70, -26, 140, 52);
+  g.fillStyle = 'rgba(190,40,40,.8)'; g.font = 'bold 18px "宋体"'; g.fillText('已 归 档', -52, 8);
+  g.restore();
+  g.fillStyle = '#8a8f99'; g.font = '11px "宋体"';
+  g.fillText('备注：本卡原件由教务处保管，此件为扫描存档。以下空白。', 60, H - 40);
+  for (let i = 0; i < 600; i++){
+    g.fillStyle = 'rgba(0,0,0,' + (Math.random() * 0.03) + ')';
+    g.fillRect(Math.random() * W, Math.random() * H, 1, 1);
+  }
+}
+
+/* ===================== 播放器 ===================== */
+function openPlayer(focus){
+  const id = 'player';
+  if (WINS[id]){ focusWin(id); return; }
+  openWin({ id, title:'媒体播放器 - 青榆网络中心', w:800, h:600,
+    onClose:() => stopBell(),
+    body:`<div style="display:flex;height:100%;background:#1d1d1d">
+      <div style="width:210px;background:#2a2a2a;border-right:1px solid #000;padding:8px;color:#ccc;font-size:12px">
+        <div style="color:#8ab4f0;margin-bottom:8px">播放列表</div>
+        <div data-p="cctv" class="pl" style="padding:6px;cursor:pointer;border:1px solid #444;margin-bottom:6px">🎞 走廊监控_1107.avi<br><span style="font-size:10px;color:#888">CAM-B03 · 10 分钟</span></div>
+        <div data-p="bell" class="pl" style="padding:6px;cursor:pointer;border:1px solid #444">🔊 校铃_1107.wav<br><span style="font-size:10px;color:#888">消防演练录音 · 11 秒</span></div>
+        <div style="margin-top:16px;font-size:11px;color:#777;line-height:1.7">
+          说明：本地文件。<br>监控源：\\\\QYSRV\\media<br>录制时间 2003-11-07 23:41 - 23:51
+        </div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column">
+        <div id="pvView" style="flex:1;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center"></div>
+        <div id="pvCtrl" style="background:#2a2a2a;border-top:1px solid #000;padding:6px 8px;color:#ddd;font-size:11px"></div>
+      </div>
+    </div>`,
+    mount(bd){
+      bd.style.padding = '0'; bd.style.background = '#000';
+      const view = $('#pvView', bd), ctrl = $('#pvCtrl', bd);
+      bd.querySelectorAll('.pl').forEach(p => {
+        p.onmouseenter = () => p.style.background = '#3a3a3a';
+        p.onmouseleave = () => p.style.background = 'transparent';
+        p.onclick = () => p.dataset.p === 'cctv' ? showCCTV(view, ctrl) : showBellPlayer(view, ctrl);
+      });
+      showCCTV(view, ctrl);
+    }
+  });
+}
+function showCCTV(view, ctrl){
+  stopBell();
+  view.innerHTML = '';
+  const c = E('canvas'); c.width = 660; c.height = 420;
+  c.style.cssText = 'width:660px;height:420px;background:#000';
+  view.appendChild(c);
+  const g = c.getContext('2d');
+  ctrl.innerHTML = '<div style="display:flex;align-items:center;gap:8px">' +
+    '<span id="tc" style="font-family:Consolas;color:#8f8">2003-11-07 23:41:00</span>' +
+    '<input id="seek" type="range" min="0" max="600" value="0" style="flex:1">' +
+    '<span id="seekv" style="color:#aaa;font-family:Consolas">00:00</span></div>' +
+    '<div style="color:#777;margin-top:4px">拖动进度条查看录像（23:41 - 23:51）。画面抖动时注意墙上的东西。</div>';
+  const seek = $('#seek', ctrl), tc = $('#tc', ctrl), sv = $('#seekv', ctrl);
+  let found = false, watch = null;
+  const pad = n => String(n).padStart(2, '0');
+  const inFrame = () => (+seek.value >= 366 && +seek.value <= 376);
+  const render = () => {
+    const t = +seek.value;
+    drawCCTV(g, c.width, c.height, t);
+    const hh = 23, mm = 41 + Math.floor(t / 60), ss = t % 60;
+    tc.textContent = '2003-11-07 ' + pad(hh) + ':' + pad(mm) + ':' + pad(ss);
+    sv.textContent = pad(Math.floor(t / 60)) + ':' + pad(t % 60);
+    if (inFrame()){
+      if (!watch) watch = setTimeout(() => {
+        if (inFrame() && !found){
+          found = true; addClue('cctv');
+          notify('画面已定格：门边的墙上，有人用红漆写了一串数字。');
+        }
+        watch = null;
+      }, 850);
+    } else if (watch){ clearTimeout(watch); watch = null; }
+  };
+  seek.addEventListener('input', render);
+  render();
+}
+function drawCCTV(g, W, H, t){
+  const pad = n => String(n).padStart(2, '0');
+  g.fillStyle = '#070a07'; g.fillRect(0, 0, W, H);
+  const lost = (t > 350 && t < 366);
+  if (!lost){
+    // 走廊
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, '#16211a'); grd.addColorStop(1, '#0a0f0b');
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    // 透视地板与墙
+    g.strokeStyle = 'rgba(150,190,160,.18)'; g.lineWidth = 1;
+    for (let i = -6; i <= 6; i++){
+      g.beginPath(); g.moveTo(W / 2 + i * 26, H * 0.52); g.lineTo(W / 2 + i * 130, H); g.stroke();
+    }
+    for (let i = 0; i < 5; i++){
+      const y = H * 0.52 + i * i * 16;
+      g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+    }
+    // 门
+    for (let i = 0; i < 3; i++){
+      const x1 = 40 + i * 180, w1 = 70 - i * 12, y1 = 120 + i * 10, h1 = 210 - i * 24;
+      g.fillStyle = 'rgba(20,26,22,.85)'; g.fillRect(x1, y1, w1, h1);
+      g.strokeStyle = 'rgba(160,200,170,.25)'; g.strokeRect(x1, y1, w1, h1);
+    }
+    for (let i = 0; i < 3; i++){
+      const x1 = W - 110 - i * 180, w1 = 70 - i * 12, y1 = 120 + i * 10, h1 = 210 - i * 24;
+      g.fillStyle = 'rgba(20,26,22,.85)'; g.fillRect(x1, y1, w1, h1);
+      g.strokeStyle = 'rgba(160,200,170,.25)'; g.strokeRect(x1, y1, w1, h1);
+    }
+    // 应急灯
+    g.fillStyle = 'rgba(120,255,150,' + (0.08 + Math.random() * 0.05) + ')';
+    g.beginPath(); g.ellipse(W / 2, 40, 190, 60, 0, 0, Math.PI * 2); g.fill();
+    // 特殊帧
+    if (t >= 366 && t <= 376){
+      g.fillStyle = 'rgba(255,240,200,' + (0.12 + Math.random() * 0.06) + ')';
+      g.fillRect(0, 0, W, H);
+      // 人影
+      g.fillStyle = 'rgba(0,0,0,.85)';
+      g.beginPath();
+      g.ellipse(W / 2, H * 0.42, 18, 22, 0, 0, Math.PI * 2); g.fill();
+      g.fillRect(W / 2 - 26, H * 0.46, 52, 120);
+      g.fillRect(W / 2 - 22, H * 0.62, 16, 80);
+      g.fillRect(W / 2 + 8, H * 0.62, 16, 80);
+      // 墙上的字
+      g.save();
+      g.translate(W - 150, 210);
+      g.rotate(-0.05);
+      g.fillStyle = 'rgba(210,45,32,.95)';
+      g.font = 'bold 52px "宋体"';
+      g.fillText('4471', -86, 0);
+      g.restore();
+      g.fillStyle = 'rgba(190,190,170,.5)';
+      g.font = '11px "宋体"';
+      g.fillText('CAM-B03 / B307 门外', W - 240, 240);
+    }
+  } else {
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#9a9a9a'; g.font = 'bold 20px "宋体"';
+    g.textAlign = 'center';
+    g.fillText('SIGNAL LOST', W / 2, H / 2 - 8);
+    g.font = '12px "宋体"'; g.fillStyle = '#666';
+    g.fillText('丢帧 · 无信号输入（约 4 秒）', W / 2, H / 2 + 22);
+    g.textAlign = 'left';
+  }
+  // 噪点 / 扫描线 / OSD
+  for (let i = 0; i < 700; i++){
+    g.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.06) + ')';
+    g.fillRect(Math.random() * W, Math.random() * H, 1, 1);
+  }
+  g.fillStyle = 'rgba(0,0,0,.18)';
+  for (let y = 0; y < H; y += 3) g.fillRect(0, y, W, 1);
+  // 抖动
+  g.fillStyle = 'rgba(160,220,160,.75)'; g.font = '12px Consolas';
+  const hh = 23, mm = 41 + Math.floor(t / 60), ss = t % 60;
+  g.fillText('2003-11-07 ' + pad(hh) + ':' + pad(mm) + ':' + pad(ss), 14, 22);
+  g.textAlign = 'right'; g.fillText('CAM-B03', W - 14, 22); g.textAlign = 'left';
+  g.fillStyle = 'rgba(160,220,160,.5)';
+  g.fillText('REC ●', 14, H - 14);
+}
+
+/* ===================== 校铃 / 摩斯 ===================== */
+const MORSE_MAP = { A:'.-', B:'-...', C:'-.-.', D:'-..', E:'.', F:'..-.', G:'--.', H:'....', I:'..', J:'.---', K:'-.-', L:'.-..', M:'--', N:'-.', O:'---', P:'.--.', Q:'--.-', R:'.-.', S:'...', T:'-', U:'..-', V:'...-', W:'.--', X:'-..-', Y:'-.--', Z:'--..' };
+const BELL = { ac:null, oscs:[], timers:[], playing:false, lamp:null };
+function syncBellBtns(){
+  document.querySelectorAll('.bellToggle').forEach(b => {
+    b.textContent = BELL.playing ? '■ 停止' : '▶ 播放录音';
+  });
+}
+function stopBell(){
+  BELL.playing = false;
+  BELL.timers.forEach(t => clearTimeout(t)); BELL.timers = [];
+  BELL.oscs.forEach(o => { try{ o.stop(0); }catch(e){} try{ o.disconnect(); }catch(e){} });
+  BELL.oscs = [];
+  if (BELL.ac){ try{ BELL.ac.close(); }catch(e){} BELL.ac = null; }
+  if (BELL.lamp){ BELL.lamp.style.background = '#222'; BELL.lamp = null; }
+  syncBellBtns();
+}
+function toggleBell(lamp){ if (BELL.playing) stopBell(); else playBell(lamp); }
+function showBellPlayer(view, ctrl){
+  stopBell();
+  view.innerHTML = '';
+  const box = E('div');
+  box.style.cssText = 'text-align:center;color:#ccc;padding:28px;width:100%';
+  box.innerHTML = `
+    <div style="font-size:13px;color:#9dc4ff;margin-bottom:6px">校铃_1107.wav</div>
+    <div style="font-size:11px;color:#888;margin-bottom:18px">时长 00:11 · 单声道 · 8kHz · 采样率异常（原文件被替换过）</div>
+    <div id="bellLamp" style="width:64px;height:64px;margin:0 auto;background:#222;border:2px solid #555;box-shadow:inset 0 0 18px #000"></div>
+    <div style="margin-top:20px">
+      <button class="xpbtn bellToggle" id="bellPlay" style="height:26px">▶ 播放录音</button>
+      <button class="xpbtn" id="bellStop" style="height:26px">■ 停止</button>
+    </div>
+    <div id="bellWav" style="margin-top:20px;font-family:Consolas;font-size:11px;color:#5a7;line-height:1.6;white-space:pre"></div>
+    <div style="margin-top:16px;font-size:11px;color:#777;line-height:1.8">
+      音频里混入了一段规律的断续声（短、长交替）。<br>没有声音也能解：看指示灯闪的节奏。
+    </div>`;
+  view.appendChild(box);
+  ctrl.innerHTML = '<span style="color:#777">波形被替换过。提示：摩斯电码，短 = 点，长 = 划。</span>';
+  const lamp = $('#bellLamp', box);
+  $('#bellPlay', box).onclick = () => toggleBell(lamp);
+  $('#bellStop', box).onclick = () => stopBell();
+  syncBellBtns();
+  // 静态波形
+  let wav = '';
+  for (let i = 0; i < 6; i++) wav += '▁▂▃▅▇▅▃▂▁▂▃▅▇▅▃▂▁'.repeat(3).slice(0, 60) + '\n';
+  $('#bellWav', box).textContent = wav;
+}
+function playBell(lamp){
+  const code = '-.. .- .-. -.-';
+  const unit = 120;
+  let t = 0, seq = [];
+  for (const ch of code){
+    if (ch === '.'){ seq.push({ on:1, d:1 }); seq.push({ off:1 }); }
+    else if (ch === '-'){ seq.push({ on:3, d:3 }); seq.push({ off:1 }); }
+    else { seq.push({ off:2 }); }
+  }
+  const total = seq.reduce((a, s) => a + (s.d || s.off) * unit, 0);
+  stopBell();
+  BELL.playing = true; BELL.lamp = lamp || null; syncBellBtns();
+  let AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let ac = null;
+  try{ ac = new AudioCtx(); }catch(e){}
+  if (ac){
+    BELL.ac = ac;
+    const at0 = ac.currentTime + 0.05;
+    let at = at0;
+    const gain = ac.createGain(); gain.gain.value = 0.0001; gain.connect(ac.destination);
+    gain.gain.setValueAtTime(0.0001, at0);
+    gain.gain.linearRampToValueAtTime(0.25, at0 + 0.03);
+    seq.forEach(s => {
+      if (s.on){
+        const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = 820;
+        o.connect(gain); o.start(at); o.stop(at + s.d * unit / 1000);
+        BELL.oscs.push(o);
+      }
+      at += (s.d || s.off) * unit / 1000;
+    });
+  }
+  // 指示灯
+  let ms = 0;
+  seq.forEach(s => {
+    const dur = (s.d || s.off) * unit;
+    if (s.on){
+      const st = ms;
+      BELL.timers.push(setTimeout(() => { if (BELL.playing && BELL.lamp === lamp) lamp.style.background = '#b6ff8a'; }, st));
+      BELL.timers.push(setTimeout(() => { if (BELL.lamp === lamp) lamp.style.background = '#222'; }, st + dur));
+    }
+    ms += dur;
+  });
+  BELL.timers.push(setTimeout(stopBell, total + 350));
+}
+
+/* ===================== 证据包 ===================== */
+function openEvidence(){
+  if (S.flags.evidence){ playEvidence(); return; }
+  passwordDlg({
+    title:'证据包 evidence.exe',
+    tip:'此程序已加密。\n\n提示：口令 = 录音里的单词 + 机位号（两位）。',
+    onOk(v){
+      if (checkGate('evidence', v)){
+        S.flags.evidence = true; saveSave(); markGate('evidence'); renderIcons();
+        setTimeout(playEvidence, 200);
+        return true;
+      }
+      return '口令不正确。磁道校验失败。';
+    }
+  });
+}
+function playEvidence(){
+  const id = 'evidence';
+  if (WINS[id]){ focusWin(id); return; }
+  openWin({ id, title:'evidence.exe - 最后一次录像', w:760, h:560,
+    body:`<div style="background:#000;height:100%;display:flex;flex-direction:column">
+      <canvas id="evC" width="760" height="470" style="display:block;width:100%"></canvas>
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;background:#0a0a0a;color:#666;font-size:11px">
+        <span id="evCap">正在读取归档……</span>
+      </div>
+    </div>`,
+    mount(bd){
+      bd.style.padding = '0'; bd.style.background = '#000';
+      const c = $('#evC', bd), g = c.getContext('2d'), cap = $('#evCap', bd);
+      const frames = [
+        { cap:'2003-11-07 23:47:44  B307 门外', draw: drawEvDoor },
+        { cap:'2003-11-07 23:47:51  门被从里面打开', draw: drawEvOpen },
+        { cap:'2003-11-07 23:47:58  画面过曝', draw: drawEvWhite },
+        { cap:'2003-11-08 00:00:00  记录结束', draw: drawEvEnd }
+      ];
+      let i = 0;
+      const step = () => {
+        if (i >= frames.length){
+          cap.textContent = '归档结束。真相已解锁。';
+          addClue('hex');
+          setTimeout(() => openTruth(), 600);
+          return;
+        }
+        frames[i].draw(g, c.width, c.height);
+        cap.textContent = frames[i].cap;
+        i++;
+        setTimeout(step, 1600);
+      };
+      step();
+    }
+  });
+}
+function drawEvDoor(g, W, H){
+  g.fillStyle = '#050805'; g.fillRect(0, 0, W, H);
+  const grd = g.createLinearGradient(0, 0, 0, H);
+  grd.addColorStop(0, '#1a241b'); grd.addColorStop(1, '#070a07');
+  g.fillStyle = grd; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(160,200,170,.22)';
+  g.strokeRect(W / 2 - 110, 90, 220, 330);
+  g.fillStyle = 'rgba(0,0,0,.75)'; g.fillRect(W / 2 - 110, 90, 220, 330);
+  g.fillStyle = 'rgba(190,220,190,.5)'; g.font = '13px "宋体"';
+  g.fillText('B307', W / 2 - 22, 70);
+  for (let i = 0; i < 900; i++){ g.fillStyle = 'rgba(255,255,255,' + Math.random() * 0.06 + ')'; g.fillRect(Math.random() * W, Math.random() * H, 1, 1); }
+  g.fillStyle = 'rgba(0,0,0,.2)'; for (let y = 0; y < H; y += 3) g.fillRect(0, y, W, 1);
+}
+function drawEvOpen(g, W, H){
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  const grd = g.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W / 2);
+  grd.addColorStop(0, 'rgba(255,190,90,.95)'); grd.addColorStop(1, 'rgba(120,40,0,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(0,0,0,.9)'; g.fillRect(W / 2 - 110, 90, 96, 330); g.fillRect(W / 2 + 14, 90, 96, 330);
+  for (let i = 0; i < 900; i++){ g.fillStyle = 'rgba(255,255,255,' + Math.random() * 0.05 + ')'; g.fillRect(Math.random() * W, Math.random() * H, 1, 1); }
+}
+function drawEvWhite(g, W, H){
+  g.fillStyle = '#f4f1e6'; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(60,40,20,.75)'; g.font = 'bold 26px "宋体"'; g.textAlign = 'center';
+  g.fillText('画面过曝 · 无有效信息', W / 2, H / 2);
+  g.font = '13px "宋体"';
+  g.fillText('（这四秒之后，B307 里再没有任何画面。）', W / 2, H / 2 + 40);
+  g.textAlign = 'left';
+}
+function drawEvEnd(g, W, H){
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#4a4a4a'; g.font = '12px Consolas';
+  g.fillText('RECORD ENDED', 30, 40);
+  g.fillStyle = '#6a6a6a'; g.font = '12px "宋体"';
+  g.fillText('归档节点 NODE07 已停止写入。', 30, 70);
+}
+
+/* ===================== 真相文档 ===================== */
+function openTruth(){
+  const body = `真相归档 · NODE07
+================================
+
+1998 年，青榆中学与市里某研究所签了一份"教学设备升级"协议。
+协议附件的最后一行，那台机器有了名字：留声机。
+
+它的用途写着：把人的记忆转录为数据，长期保存。
+
+第一批样本，七个人。都是高一住校生，成绩中游，
+家长在外地打工，没有人会追问。
+
+01 陈默  02 苏晚  03 郑一舟  04 何清
+05 罗小雨  06 郭彦  07 林知远
+
+2003 年 11 月 7 日 23:47，B307 冷却系统失效。
+火从地板下面烧起来。门是从外面锁上的。
+七个人没有一个出来。
+
+第二天早上七点二十，学校发布通知：
+"因家庭原因集体转学"。
+
+学籍卡收走了，合影收走了。
+只有那排机器还在 23:41 自己开机，
+每晚 23:47 把那一节课重放一遍。
+
+—— 而你现在正在这一次重放里。
+
+你不是来修电脑的。
+你是第 7 号。
+
+                      服务器评语：SUBJECT DOES NOT KNOW`;
+  openNotepad('真相归档.txt', body, '\\\\QYSRV\\archive\\NODE07\\TRUTH.txt');
+  if (!S.flags.truth){ S.flags.truth = true; saveSave(); }
+}
+
+/* ===================== 最后一节课 ===================== */
+function openFinal(){
+  passwordDlg({
+    title:'最后一节课.exe',
+    tip:'程序请求一个名字。\n\n"请输入第七号学生的姓名。"',
+    okText:'确定',
+    onOk(v){
+      if (checkGate('final', v)){ markGate('final'); setTimeout(runEnding, 250); return true; }
+      return '系统中没有这个档案。';
+    }
+  });
+}
+
+/* ===================== 结局 ===================== */
+const ENDING_TEXT = `2003 年 11 月 7 日，23 点 47 分。
+青榆中学，实验楼 B 区，B307。
+
+那间屋子从来不是自习室。
+
+1998 年，学校和一个市里的研究所签了一份协议，
+把机房最里面那排机器，改造成了他们口中的"留声机"。
+——把人记得的东西，录下来，存起来。
+
+第一批，七个人。
+都是高一住校生，成绩中游，
+家里没有人会追问。
+
+11 月 7 日夜里，冷却系统失效，火从地板下面烧起来。
+七个人，没有一个出来。
+
+第二天早上七点二十，学校对外说：
+七名同学因家庭原因，集体转学。
+学籍卡收走了，合影收走了，
+只有那排机器，还在 23:41 自己开机。
+
+而你，是第 7 号。
+你不是来修电脑的。
+你是被留在这里的那一段记忆。
+
+每解开一道锁，你就离那天晚上更近一点。
+现在你全都知道了。`;
+
+function runEnding(){
+  showScreen('ending');
+  const box = document.getElementById('ending');
+  box.innerHTML = '<div id="evText"></div>';
+  const target = ENDING_TEXT;
+  const out = $('#evText', box);
+  let i = 0, tailed = false;
+  const tail = () => {
+    if (tailed) return;
+    tailed = true;
+    box.onclick = null;
+    const n = (S.loop || 0) + 1;
+    box.innerHTML = `
+      <div class="evcard">
+        <h4>档 案 卡</h4>
+        <div class="row"><span class="k">姓　名</span><span class="v">林知远</span></div>
+        <div class="row"><span class="k">班　级</span><span class="v">高一（3）班</span></div>
+        <div class="row"><span class="k">编　号</span><span class="v">NODE07 · QY-PC-07</span></div>
+        <div class="row"><span class="k">状　态</span><span class="v">已归档 · 记忆镜像（只读）</span></div>
+        <div class="row"><span class="k">回　放</span><span class="v">第 ${n} 次</span></div>
+      </div>
+      <div class="evfoot">
+        系统评语：You are great.<br>
+        下次回放：23:41 —— 它总会回来。
+      </div>
+      <div style="text-align:center"><span class="cont" id="contBtn">继　续</span></div>`;
+    $('#contBtn', box).onclick = () => credits(n);
+  };
+  const credits = () => {
+    box.className = 'screen on credit-mode';
+    box.innerHTML = `
+      <div class="creditbox">
+        <div class="sig">by 我的世界星砧</div>
+        <div class="next" id="again">→ 重启这一天</div>
+      </div>`;
+    $('#again', box).onclick = () => {
+      S.loop = (S.loop || 0) + 1;
+      S.flags = {}; S.gates = {}; S.clues = []; S.notes = '';
+      saveSave();
+      location.reload();
+    };
+  };
+  const tick = () => {
+    if (tailed) return;
+    if (i >= target.length){
+      out.innerHTML = esc(target) + '<span class="cursor" style="margin-left:2px"></span>';
+      setTimeout(tail, 1400);
+      return;
+    }
+    i += 1;
+    out.innerHTML = esc(target.slice(0, i)) + '<span class="cursor" style="margin-left:2px"></span>';
+    setTimeout(tick, target[i - 1] === '\n' ? 90 : 22);
+  };
+  box.onclick = () => {
+    if (tailed) return;
+    i = target.length; out.innerHTML = esc(target) + '<span class="cursor"></span>'; tail();
+  };
+  setTimeout(tick, 500);
+}
+
+/* ===================== 启动 ===================== */
+loadSave();
+if (S.userFiles) Object.keys(S.userFiles).forEach(p => {
+  if (FS[p]) FS[p].userBody = S.userFiles[p];
+  else FS[p] = { icon:'txt', body:S.userFiles[p], userBody:S.userFiles[p] };
+});
+runBoot();
+initLogin();
+
+</script>
+</body>
+</html>
